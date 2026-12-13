@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#141b36">
+<title>Paris – Amsterdam 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Mono:wght@500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+/* Layout: kompakter Kopf mit Tagesleiste, Karte, darunter der Tag als Bahnlinie mit Stationen. Jede Stadt hat ihre eigene Farbe. */
+:root{
+  --bg:#f4f2ee; --card:#ffffff; --ink:#15182a; --muted:#676c80; --line:#dedad2;
+  --head:#141b36; --acc:#c93a63; --on-acc:#ffffff; --green:#1f9d63;
+  --display:"Bricolage Grotesque","IBM Plex Sans",system-ui,sans-serif;
+  --body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+}
+body[data-c=ams]{--head:#0e2a2b; --acc:#ef7d32; --on-acc:#1a0f05}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#0d101c; --card:#171b2d; --ink:#f1f0ec; --muted:#9a9fb4; --line:#2a2f45; --green:#4cc98c; color-scheme:dark}
+  body{--acc:#ee6a90; --on-acc:#1b0710}
+  body[data-c=ams]{--bg:#0a1415; --card:#132223; --line:#23393a; --acc:#f59350}
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:400 15px/1.45 var(--body);display:flex;flex-direction:column;-webkit-text-size-adjust:100%;transition:background .4s}
+button{font:inherit;color:inherit;cursor:pointer}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* Kopf */
+header{background:var(--head);color:#f1f0ec;padding:10px 16px 0;flex:none;transition:background .4s}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+h1{font:500 12px var(--mono);margin:0;letter-spacing:.08em;text-transform:uppercase;color:#b9bdd0}
+h1 i{font-style:normal;color:var(--acc)}
+.lang{display:flex;background:rgba(255,255,255,.08);border-radius:999px;padding:2px;flex:none}
+.lang button{background:none;border:0;color:#b9bdd0;padding:5px 10px;font:500 11px var(--mono);border-radius:999px}
+.lang button[aria-pressed=true]{background:var(--acc);color:var(--on-acc)}
+.days{display:flex;gap:4px;overflow-x:auto;padding:10px 0 0;scrollbar-width:none}
+.days::-webkit-scrollbar{display:none}
+.day{flex:1 0 44px;background:none;border:0;color:#8f94ab;padding:6px 2px 9px;text-align:center;border-bottom:3px solid transparent;border-radius:8px 8px 0 0}
+.day b{display:block;font:700 19px/1.1 var(--display);color:#d9dbe6}
+.day span{font:500 10px var(--mono);text-transform:uppercase;letter-spacing:.06em}
+.day.today b::after{content:"";display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--acc);margin-left:3px;vertical-align:top}
+.day[aria-pressed=true]{background:var(--bg);color:var(--muted);border-bottom-color:var(--bg)}
+.day[aria-pressed=true] b{color:var(--ink)}
+
+/* Karte */
+#mapwrap{position:relative;flex:none;height:36%;min-height:200px;background:var(--line);transition:height .35s ease}
+body.bigmap #mapwrap{height:68%}
+#map{position:absolute;inset:0;z-index:0}
+.mapbtns{position:absolute;right:10px;top:10px;z-index:500;display:flex;flex-direction:column;gap:8px;align-items:flex-end}
+.mapbtn{background:var(--card);border:0;border-radius:999px;padding:9px 13px;font:600 12px var(--body);box-shadow:0 2px 10px rgba(0,0,0,.22);display:flex;align-items:center;gap:7px}
+.mapbtn[hidden]{display:none}
+.mapbtn .dot{width:9px;height:9px;border-radius:50%;background:var(--muted)}
+.mapbtn[aria-pressed=true]{background:var(--head);color:#fff}
+#gpsbtn[aria-pressed=true] .dot{background:#4aa3ff;box-shadow:0 0 0 3px rgba(74,163,255,.35)}
+#shopbtn[aria-pressed=true] .dot{background:var(--green);box-shadow:0 0 0 3px rgba(76,201,140,.35)}
+#sizebtn{position:absolute;left:50%;bottom:-13px;transform:translateX(-50%);z-index:600;width:56px;height:26px;border-radius:999px;border:1px solid var(--line);background:var(--card);box-shadow:0 2px 8px rgba(0,0,0,.18);display:grid;place-items:center;padding:0}
+#sizebtn::before{content:"";width:22px;height:4px;border-radius:2px;background:var(--muted)}
+.pin{width:28px;height:28px;border-radius:50% 50% 50% 4px;transform:rotate(-45deg);background:var(--head);border:2px solid #fff;box-shadow:0 3px 7px rgba(0,0,0,.4);display:grid;place-items:center}
+.pin span{transform:rotate(45deg);color:#fff;font:600 11px var(--mono)}
+.pin.f{background:var(--acc)} .pin.f span{color:var(--on-acc)}
+.pin.o{background:#8b90a6}
+.me{width:16px;height:16px;border-radius:50%;background:#2f8cff;border:3px solid #fff;box-shadow:0 0 0 6px rgba(47,140,255,.25)}
+.shop{width:18px;height:18px;border-radius:5px;background:#1f9d63;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.4);display:grid;place-items:center;color:#fff;font:700 10px var(--body)}
+.shop.star{background:#0d6b40;width:22px;height:22px;border-color:#f2a94a}
+.shop.near{animation:blink 1.1s ease-in-out infinite}
+@keyframes blink{0%,100%{box-shadow:0 0 0 0 rgba(31,157,99,.9)}50%{box-shadow:0 0 0 12px rgba(31,157,99,0)}}
+.leaflet-popup-content-wrapper{border-radius:14px}
+.leaflet-popup-content{font:400 13px/1.4 var(--body);margin:10px 14px;color:#15182a}
+.leaflet-popup-content b{font:700 15px var(--display)}
+.leaflet-popup-content a{display:inline-block;margin-top:6px;font-weight:600;color:#1a5fd0}
+
+/* Coffeeshop-Leiste */
+#shopbar{flex:none;display:none;align-items:center;gap:12px;background:var(--green);color:#fff;padding:12px 16px 8px;font-size:13px}
+#shopbar.on{display:flex}
+#shopbar b{font:700 30px/1 var(--display)}
+#shopbar a{margin-left:auto;background:#fff;color:#0d6b40;border-radius:999px;padding:7px 13px;font-weight:600;text-decoration:none;flex:none}
+#shopbar small{display:block;opacity:.85;font-size:11px}
+
+/* Tagesansicht */
+main{flex:1;overflow-y:auto;padding:26px 16px 48px;-webkit-overflow-scrolling:touch}
+.hero{margin:0 0 20px;animation:rise .45s ease both}
+@keyframes rise{from{opacity:.0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.kicker{font:500 11px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.city{font:700 clamp(46px,15vw,64px)/.95 var(--display);letter-spacing:-.035em;margin:6px 0 4px;color:var(--ink)}
+.city::after{content:".";color:var(--acc)}
+.hero h2{font:500 17px/1.3 var(--body);margin:0;color:var(--muted);text-wrap:balance}
+.rl{display:flex;align-items:center;gap:6px;margin-top:16px;font:500 10px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.rl .st{display:flex;align-items:center;gap:5px;flex:none}
+.rl .st::before{content:"";width:9px;height:9px;border-radius:50%;border:2px solid var(--muted);background:var(--bg)}
+.rl .st.on{color:var(--ink)} .rl .st.on::before{border-color:var(--acc);background:var(--acc)}
+.rl i{flex:1;height:2px;background:repeating-linear-gradient(90deg,var(--muted) 0 4px,transparent 4px 8px);opacity:.5}
+.rl i.full{background:var(--acc);opacity:1}
+.next{display:flex;align-items:center;gap:12px;background:var(--head);color:#f1f0ec;border-radius:16px;padding:12px 14px;margin:0 0 22px}
+.next time{font:500 22px/1 var(--mono);color:var(--acc)}
+.next div{font-size:13px;line-height:1.3} .next small{display:block;font:500 10px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:#b9bdd0}
+.next span{margin-left:auto;font:500 12px var(--mono);background:rgba(255,255,255,.1);border-radius:999px;padding:4px 9px;flex:none}
+
+/* Bahnlinie mit Stationen */
+.block{position:relative;margin:0;padding:0 0 22px 30px}
+.block::before{content:"";position:absolute;left:8px;top:6px;bottom:-6px;width:2px;background:var(--line)}
+.block:last-of-type::before{bottom:22px}
+.bh{position:relative;display:flex;align-items:baseline;gap:9px;margin:0 0 10px}
+.bh::before{content:"";position:absolute;left:-28px;top:3px;width:14px;height:14px;border-radius:50%;background:var(--bg);border:3px solid var(--ink)}
+.block.timed .bh::before{border-color:var(--acc);background:var(--acc);box-shadow:0 0 0 4px color-mix(in srgb,var(--acc) 22%,transparent)}
+.bh time{font:500 15px var(--mono);color:var(--acc);flex:none}
+.bh h3{font:700 18px/1.2 var(--display);margin:0;letter-spacing:-.01em}
+.note{color:var(--muted);font-size:13px;margin:0 0 10px}
+.rows{background:var(--card);border-radius:14px;padding:4px 14px;margin:0 0 10px;box-shadow:0 1px 0 var(--line)}
+.rows div{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px dashed var(--line);font-size:13px}
+.rows div:last-child{border:0}
+.rows span{color:var(--muted)} .rows b{font:500 13px var(--mono);text-align:right}
+.stops{display:flex;flex-direction:column;gap:8px}
+.stop{position:relative;background:var(--card);border-radius:14px;padding:11px 12px;display:grid;grid-template-columns:1fr auto;gap:2px 10px;box-shadow:0 1px 0 var(--line);border:1px solid transparent}
+.stop.hl{border-color:var(--acc)}
+.stop>div{min-width:0}
+.stop h4{margin:0;font:600 15px/1.25 var(--body);display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.num{min-width:22px;height:22px;border-radius:999px;background:var(--head);color:#fff;display:inline-grid;place-items:center;font:600 11px var(--mono);border:0;padding:0 5px;flex:none}
+.num.f{background:var(--acc);color:var(--on-acc)} .num.o{background:#8b90a6} .num.x{background:none;border:1px dashed var(--muted);color:var(--muted)}
+.pill{font:500 10px var(--mono);text-transform:uppercase;letter-spacing:.05em;border-radius:4px;padding:1px 5px;color:var(--muted);background:color-mix(in srgb,var(--muted) 14%,transparent)}
+.pill.f{background:var(--acc);color:var(--on-acc)}
+.pill.m{background:color-mix(in srgb,var(--acc) 16%,transparent);color:var(--acc)}
+.stop p{margin:3px 0 0;color:var(--muted);font-size:13px}
+.dist{display:block;font:500 11px var(--mono);color:var(--green);margin-top:3px}
+.dist:empty{display:none}
+.th{width:64px;height:64px;border-radius:10px;object-fit:cover;background:var(--line);grid-row:1}
+.th[hidden]{display:none}
+.acts{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+.acts a{text-decoration:none;font:600 12px var(--body);border-radius:999px;padding:6px 12px;background:color-mix(in srgb,var(--muted) 12%,transparent)}
+.acts a.go{background:var(--ink);color:var(--bg)}
+.links{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.links a,.links span{display:block;text-align:center;text-decoration:none;font-weight:600;font-size:13px;border-radius:14px;padding:14px 8px;background:var(--head);color:#f1f0ec}
+.links span{background:none;color:var(--muted);font-weight:400;border:1px dashed var(--muted)}
+.foot{color:var(--muted);font-size:11px;margin-top:14px}
+#toast{position:fixed;left:16px;right:16px;bottom:16px;z-index:900;background:var(--head);color:#fff;border-radius:14px;padding:12px 14px;font-size:13px;display:none;box-shadow:0 6px 20px rgba(0,0,0,.35)}
+#toast.on{display:block}
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <h1>Reise <i>·</i> 13.–19.12.2026</h1>
+    <div class="lang" role="group" aria-label="Sprache">
+      <button data-lang="de">DE</button><button data-lang="tr">TR</button><button data-lang="en">EN</button>
+    </div>
+  </div>
+  <nav class="days" id="days" aria-label="Tage"></nav>
+</header>
+<div id="mapwrap">
+  <div id="map"></div>
+  <div class="mapbtns">
+    <button class="mapbtn" id="gpsbtn" aria-pressed="false"><i class="dot"></i><span>GPS</span></button>
+    <button class="mapbtn" id="shopbtn" aria-pressed="false" hidden><i class="dot"></i><span>Coffeeshops</span></button>
+  </div>
+  <button id="sizebtn" aria-label="Karte größer oder kleiner"></button>
+</div>
+<div id="shopbar" aria-live="polite"></div>
+<main id="list"></main>
+<div id="toast" role="status"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+/* ===== Hier Links eintragen ===== */
+const CONFIG = {
+  splitwise: "https://www.splitwise.com/join/RWb6VicPJrb+ynrbm?v=s",   // z. B. "https://www.splitwise.com/join/…"
+  documents: ""    // z. B. Link zu einem geteilten Ordner (iCloud, Google Drive)
+};
+
+/* ===== Texte der Oberfläche ===== */
+const UI = {
+  de:{gpsOn:"GPS an",gpsOff:"GPS",route:"Route",web:"Website",wiki:"Geschichte",f:"gebucht",m:"Must-see",o:"optional",
+      near:"Nächster Coffeeshop",walk:"Min. zu Fuß",needGps:"GPS einschalten, dann zeigt die App den nächsten Coffeeshop und die Gehzeit.",
+      far:"Kein Coffeeshop in der Nähe gefunden.",shopNote:"Zutritt ab 18, Ausweis mitnehmen.",split:"Splitwise öffnen",docs:"Tickets & Dokumente",soon:"Link folgt",
+      approx:"Pins und Gehzeiten sind Näherungen. Kartendaten © OpenStreetMap, © CARTO.",
+      gpsDenied:"Standort nicht freigegeben. Bitte in den Browser-Einstellungen für diese Seite erlauben.",gpsNone:"Standort gerade nicht verfügbar.",gpsHttps:"GPS funktioniert nur, wenn die Seite über https geöffnet ist.",
+      away:"entfernt",today:"heute",next:"Als Nächstes",inT:"in",dayN:"Tag"},
+  tr:{gpsOn:"GPS açık",gpsOff:"GPS",route:"Yol tarifi",web:"Web sitesi",wiki:"Tarihçe",f:"rezerve",m:"Mutlaka gör",o:"isteğe bağlı",
+      near:"En yakın coffeeshop",walk:"dk yürüyerek",needGps:"GPS'i açın; uygulama en yakın coffeeshop'u ve yürüme süresini gösterir.",
+      far:"Yakında coffeeshop bulunamadı.",shopNote:"Giriş 18 yaş üstü, kimlik gerekli.",split:"Splitwise'ı aç",docs:"Biletler ve belgeler",soon:"Bağlantı eklenecek",
+      approx:"İşaretler ve yürüme süreleri yaklaşık değerlerdir. Harita verileri © OpenStreetMap, © CARTO.",
+      gpsDenied:"Konum izni verilmedi. Lütfen tarayıcı ayarlarından bu sayfa için izin verin.",gpsNone:"Konum şu anda alınamıyor.",gpsHttps:"GPS yalnızca sayfa https üzerinden açıldığında çalışır.",
+      away:"uzaklıkta",today:"bugün",next:"Sıradaki",inT:"",dayN:"Gün"},
+  en:{gpsOn:"GPS on",gpsOff:"GPS",route:"Directions",web:"Website",wiki:"History",f:"booked",m:"Must-see",o:"optional",
+      near:"Nearest coffeeshop",walk:"min walk",needGps:"Turn on GPS and the app shows the nearest coffeeshop and the walking time.",
+      far:"No coffeeshop found nearby.",shopNote:"18+ only, bring ID.",split:"Open Splitwise",docs:"Tickets & documents",soon:"Link to follow",
+      approx:"Pins and walking times are approximate. Map data © OpenStreetMap, © CARTO.",
+      gpsDenied:"Location not allowed. Please allow it for this page in your browser settings.",gpsNone:"Location unavailable right now.",gpsHttps:"GPS only works when the page is opened over https.",
+      away:"away",today:"today",next:"Up next",inT:"in",dayN:"Day"}
+};
+
+/* ===== Orte: id:[Name, Breite, Länge, Wikipedia-Suchbegriff, Website, [de,tr,en]] ===== */
+const P = {
+ // Paris
+ est:["Gare de l'Est",48.8768,2.3592,"Gare de l'Est",0,["Ankunftsbahnhof in Paris.","Paris'e varış garı.","Arrival station in Paris."]],
+ arc:["Arc de Triomphe",48.8738,2.2950,"Arc de Triomphe de l'Étoile","https://www.paris-arc-de-triomphe.fr/",["Triumphbogen am Ende der Champs-Élysées.","Champs-Élysées'nin ucundaki zafer takı.","Triumphal arch at the top of the Champs-Élysées."]],
+ champs:["Champs-Élysées",48.8698,2.3078,"Avenue des Champs-Élysées",0,["Berühmte Pariser Prachtstraße.","Paris'in ünlü görkemli caddesi.","The famous grand avenue of Paris."]],
+ petit:["Petit Palais",48.8661,2.3146,"Petit Palais","https://www.petitpalais.paris.fr/",["Wunderschöne Architektur, Innenhof und Museum.","Muhteşem mimari, iç avlu ve müze.","Beautiful architecture, courtyard and museum."]],
+ alex:["Pont Alexandre III",48.8639,2.3135,"Pont Alexandre III",0,["Prachtvolle Brücke über die Seine.","Seine üzerindeki görkemli köprü.","Ornate bridge across the Seine."]],
+ chevert:["Rue Chevert (Unterkunft)",48.8552,2.3083,0,0,["Ankommen, Gepäck abstellen, frisch machen, kurz ausruhen.","Varış, bavulları bırakma, kısa bir dinlenme.","Arrive, drop the bags, freshen up, short rest."]],
+ eiffel:["Eiffelturm",48.8584,2.2945,"Eiffel Tower","https://www.toureiffel.paris/",["Das Pariser Wahrzeichen. Abends funkelt die Beleuchtung.","Paris'in simgesi. Akşamları ışıl ışıl parlar.","The landmark of Paris. Sparkles after dark."]],
+ mars:["Champ de Mars",48.8556,2.2986,"Champ de Mars",0,["Parkanlage mit Blick auf den Eiffelturm.","Eyfel Kulesi manzaralı park.","Park with a view of the Eiffel Tower."]],
+ inval:["Hôtel des Invalides",48.8566,2.3125,"Les Invalides","https://www.musee-armee.fr/",["Historische Anlage mit goldener Kuppel.","Altın kubbeli tarihi yapı.","Historic complex with a golden dome."]],
+ cler:["Rue Cler",48.8568,2.3060,"Rue Cler",0,["Marktstraße mit Bäckereien, Cafés und kleinen Geschäften.","Fırınlar, kafeler ve küçük dükkânlarla dolu pazar sokağı.","Market street with bakeries, cafés and small shops."]],
+ seine:["Seine-Ufer",48.8622,2.3040,"Seine",0,["Abendlicher Spaziergang entlang des Flusses.","Nehir kıyısında akşam yürüyüşü.","Evening walk along the river."]],
+ concorde:["Place de la Concorde",48.8656,2.3212,"Place de la Concorde",0,["Historischer Platz mit Obelisk.","Dikilitaşlı tarihi meydan.","Historic square with the obelisk."]],
+ troca:["Trocadéro",48.8620,2.2885,"Trocadéro",0,["Einer der schönsten Aussichtspunkte auf den Eiffelturm.","Eyfel Kulesi'ni izlemek için en güzel noktalardan biri.","One of the best viewpoints of the Eiffel Tower."]],
+ margaux:["Restaurant Margaux",48.8638,2.2975,0,"https://www.restaurantmargaux.com",["10 Avenue de New York. Abendessen mit Blick auf den Eiffelturm.","10 Avenue de New York. Eyfel manzaralı akşam yemeği.","10 Avenue de New York. Dinner with a view of the Eiffel Tower."]],
+ louvre:["Louvre",48.8610,2.3358,"Louvre","https://www.louvre.fr/",["10:15–10:30 da sein, Kontrollen einplanen. Taschen max. 55 × 35 × 20 cm.","10:15–10:30'da orada olun, kontroller için zaman ayırın. Çanta en fazla 55 × 35 × 20 cm.","Be there 10:15–10:30, allow time for checks. Bags max. 55 × 35 × 20 cm."]],
+ cimm:["Cimetière de Montmartre",48.8878,2.3300,"Cimetière de Montmartre",0,["Historischer Friedhof, unter anderem mit dem Grab von Dalida.","Dalida'nın mezarının da bulunduğu tarihi mezarlık.","Historic cemetery, including Dalida's grave."]],
+ moulin:["Moulin Rouge",48.8841,2.3323,"Moulin Rouge","https://www.moulinrouge.fr/",["Berühmtes Cabaret mit roter Windmühle.","Kırmızı yel değirmenli ünlü kabare.","Famous cabaret with the red windmill."]],
+ jetaime:["Mur des Je t'aime",48.8848,2.3385,"Mur des je t'aime",0,["Liebesmauer mit „Ich liebe dich“ in über 300 Sprachen.","300'den fazla dilde “Seni seviyorum” yazan aşk duvarı.","Wall with “I love you” in more than 300 languages."]],
+ sacre:["Sacré-Cœur",48.8867,2.3431,"Sacré-Cœur de Montmartre","https://www.sacre-coeur-montmartre.com/",["Weiße Basilika mit Panoramablick über Paris.","Paris manzaralı beyaz bazilika.","White basilica with a panorama over Paris."]],
+ tertre:["Place du Tertre",48.8865,2.3408,"Place du Tertre",0,["Künstlerplatz mit Malern und kleinen Cafés.","Ressamlar ve küçük kafelerle dolu sanatçılar meydanı.","Artists' square with painters and small cafés."]],
+ rose:["La Maison Rose",48.8879,2.3394,"La Maison Rose",0,["Berühmtes rosafarbenes Haus.","Ünlü pembe ev.","The famous pink house."]],
+ abreuv:["Rue de l'Abreuvoir",48.8882,2.3386,"Rue de l'Abreuvoir",0,["Eine der schönsten Straßen des Viertels.","Semtin en güzel sokaklarından biri.","One of the prettiest streets in the quarter."]],
+ dalida:["Büste von Dalida",48.8886,2.3376,"Dalida",0,["Am Place Dalida.","Dalida Meydanı'nda.","On Place Dalida."]],
+ galette:["Moulin de la Galette",48.8873,2.3371,"Moulin de la Galette",0,["Historische Windmühle.","Tarihi yel değirmeni.","Historic windmill."]],
+ mmont:["Musée de Montmartre",48.8877,2.3406,"Musée de Montmartre","https://museedemontmartre.fr/",["Kunst, Geschichte und Gärten.","Sanat, tarih ve bahçeler.","Art, history and gardens."]],
+ vigne:["Vigne du Clos Montmartre",48.8883,2.3401,"Clos Montmartre",0,["Kleiner Weinberg mitten in Paris.","Paris'in ortasında küçük bir bağ.","A small vineyard in the middle of Paris."]],
+ pigalle:["Pigalle",48.8822,2.3374,"Quartier Pigalle",0,["Lebendiges Viertel mit Bars und kleinen Geschäften.","Barlar ve küçük dükkânlarla canlı bir semt.","Lively quarter with bars and small shops."]],
+ martyrs:["Rue des Martyrs",48.8790,2.3397,"Rue des Martyrs",0,["Genuss- und Einkaufsstraße mit Bäckereien und Feinkost.","Fırınlar ve şarküterilerle dolu alışveriş sokağı.","Food and shopping street with bakeries and delis."]],
+ romant:["Musée de la Vie Romantique",48.8811,2.3334,"Musée de la Vie romantique","https://museevieromantique.paris.fr/",["Kleines Museum mit romantischem Garten.","Romantik bahçeli küçük müze.","Small museum with a romantic garden."]],
+ potager:["Le Potager de Charlotte",48.8789,2.3447,0,"https://www.lepotagerdecharlotte.fr",["12 Rue de la Tour d'Auvergne. Pflanzliche Küche. Kostenlos stornierbar bis 14.12., 14:45.","12 Rue de la Tour d'Auvergne. Bitkisel mutfak. 14.12. saat 14:45'e kadar ücretsiz iptal.","12 Rue de la Tour d'Auvergne. Plant-based cuisine. Free cancellation until 14 Dec, 14:45."]],
+ notre:["Notre-Dame",48.8530,2.3499,"Notre-Dame de Paris","https://www.notredamedeparis.fr/",["Berühmte Kathedrale besichtigen.","Ünlü katedrali gezin.","Visit the famous cathedral."]],
+ viviani:["Weihnachtsmarkt Notre-Dame",48.8522,2.3474,"Square René-Viviani",0,["Square René Viviani mit kleinen Ständen und französischen Leckereien.","Square René Viviani'de küçük tezgâhlar ve Fransız lezzetleri.","Square René Viviani with small stalls and French treats."]],
+ jean23:["Square Jean XXIII",48.8527,2.3510,"Square Jean-XXIII",0,["Kleiner Garten hinter Notre-Dame.","Notre-Dame'ın arkasındaki küçük bahçe.","Small garden behind Notre-Dame."]],
+ shakes:["Shakespeare and Company",48.8526,2.3471,"Shakespeare and Company (bookstore)","https://shakespeareandcompany.com/",["Berühmte englischsprachige Buchhandlung.","Ünlü İngilizce kitabevi.","Famous English-language bookshop."]],
+ chapelle:["Sainte-Chapelle",48.8554,2.3450,"Sainte-Chapelle","https://www.sainte-chapelle.fr/",["Mittelalterliche Glasfenster. 15–20 Minuten vorher da sein, Kontrolle am Palais de Justice.","Ortaçağ vitrayları. 15–20 dakika önce orada olun, Palais de Justice girişinde kontrol var.","Medieval stained glass. Be there 15–20 minutes early, security check at the Palais de Justice."]],
+ livres:["Bistro des Livres",48.8519,2.3469,0,"https://bistrodeslettres.com/bistro-des-livres",["44 Rue Galande. Gemütliche Pause und Stärkung.","44 Rue Galande. Keyifli bir mola ve yemek.","44 Rue Galande. Cosy break and a bite to eat."]],
+ ima:["Institut du Monde Arabe",48.8490,2.3572,"Institut du monde arabe","https://www.imarabe.org/",["Kostenlose Dachterrasse mit Blick auf Notre-Dame. Di 10–18 Uhr. Museum kostenpflichtig.","Notre-Dame manzaralı ücretsiz çatı terası. Salı 10–18. Müze ücretli.","Free roof terrace with a view of Notre-Dame. Tue 10–18. Museum has an entry fee."]],
+ hdv:["Hôtel de Ville",48.8566,2.3522,"Hôtel de Ville, Paris",0,["Historisches Pariser Rathaus.","Paris'in tarihi belediye binası.","Historic city hall of Paris."]],
+ stpaul:["Village Saint-Paul",48.8533,2.3617,"Village Saint-Paul",0,["Kleine Innenhöfe, Antiquitäten und Galerien.","Küçük avlular, antikacılar ve galeriler.","Small courtyards, antiques and galleries."]],
+ rosiers:["Rue des Rosiers",48.8571,2.3590,"Rue des Rosiers",0,["Berühmte Straße im jüdischen Viertel.","Yahudi mahallesinin ünlü sokağı.","Famous street in the Jewish quarter."]],
+ brigat:["Brigat' Pâtisserie",48.8560,2.3668,0,"https://brigat.paris/",["6 Rue du Pas-de-la-Mule. Süße Pause mit französischer Pâtisserie.","6 Rue du Pas-de-la-Mule. Fransız pastalarıyla tatlı bir mola.","6 Rue du Pas-de-la-Mule. Sweet break with French pastry."]],
+ vosges:["Place des Vosges",48.8556,2.3655,"Place des Vosges",0,["Einer der schönsten historischen Plätze von Paris, mit Arkaden und Park.","Paris'in en güzel tarihi meydanlarından biri; kemerler ve park.","One of the finest historic squares in Paris, with arcades and a park."]],
+ hugo:["Maison de Victor Hugo",48.8548,2.3662,"Maison de Victor Hugo","https://www.maisonsvictorhugo.paris.fr/",["Wohnhaus des Schriftstellers am Place des Vosges.","Yazarın Place des Vosges'daki evi.","The writer's home on Place des Vosges."]],
+ viaduc:["Viaduc des Arts",48.8490,2.3740,"Viaduc des Arts",0,["Historisches Eisenbahnviadukt mit Ateliers und Kunsthandwerk. Öffnungszeiten variieren.","Atölyeler ve el sanatlarıyla tarihi demiryolu viyadüğü. Açılış saatleri değişir.","Historic railway viaduct with studios and crafts. Opening hours vary."]],
+ coulee:["Promenade Plantée (Coulée Verte)",48.8478,2.3770,"Coulée verte René-Dumont",0,["Begrünte Promenade auf dem Viadukt. Im Winter 8:00–17:30 Uhr.","Viyadük üzerindeki yeşil yürüyüş yolu. Kışın 8:00–17:30.","Green walkway on top of the viaduct. Winter hours 8:00–17:30."]],
+ rivoli:["59 Rivoli",48.8594,2.3452,"59 Rivoli","https://www.59rivoli.org/",["Alternatives Kunsthaus mit Ateliers. Eintritt frei, Di 13–20 Uhr. Nur wenn Zeit bleibt.","Atölyeli alternatif sanat evi. Giriş ücretsiz, Salı 13–20. Yalnızca zaman kalırsa.","Alternative art house with studios. Free entry, Tue 13–20. Only if time allows."]],
+ brutus:["BRUTUS Crêperie",0,0,0,0,["Option für den Abend. Mehrere Filialen, welche ist noch offen. Klassische französische Küche hat oft wenig Vegetarisches.","Akşam için seçenek. Birden fazla şube var, hangisi olduğu henüz belli değil. Klasik Fransız mutfağında vejetaryen seçenek azdır.","Evening option. Several branches, which one is still open. Classic French cuisine often has few vegetarian options."]],
+ nord:["Paris Gare du Nord",48.8809,2.3553,"Gare du Nord",0,["Abfahrtsbahnhof des Eurostar.","Eurostar'ın kalkış garı.","Departure station of the Eurostar."]],
+ // Amsterdam
+ centraal:["Amsterdam Centraal",52.3791,4.9003,"Amsterdam Centraal",0,["Hauptbahnhof.","Ana tren garı.","Main station."]],
+ westcord:["WestCord City Centre Hotel",52.3760,4.8930,0,0,["Check-in oder Gepäck abgeben.","Giriş yapın ya da bavulları bırakın.","Check in or drop the bags."]],
+ gracht:["Grachtenfahrt",52.3776,4.8985,"Grachten in Amsterdam",0,["Etwa eine Stunde. Abfahrt am Hauptbahnhof, genauer Steg steht auf dem Ticket.","Yaklaşık bir saat. Kalkış ana garın yanında, iskele bilette yazıyor.","About one hour. Departs by the main station, the exact pier is on the ticket."]],
+ dam:["Dam",52.3731,4.8932,"Dam Square",0,["Zentraler Platz der Innenstadt.","Şehir merkezinin ana meydanı.","The central square of the old town."]],
+ paleis:["Königlicher Palast",52.3732,4.8914,"Royal Palace of Amsterdam","https://www.paleisamsterdam.nl/",["Palast am Dam.","Dam Meydanı'ndaki saray.","The palace on Dam Square."]],
+ begijn:["Begijnhof",52.3694,4.8900,"Begijnhof, Amsterdam",0,["Historischer, ruhiger Innenhof.","Tarihi ve sakin bir iç avlu.","Historic, quiet courtyard."]],
+ vgogh:["Van Gogh Museum",52.3584,4.8811,"Van Gogh Museum","https://www.vangoghmuseum.nl/",["Größte Van-Gogh-Sammlung der Welt.","Dünyanın en büyük Van Gogh koleksiyonu.","The world's largest Van Gogh collection."]],
+ mplein:["Museumplein",52.3573,4.8822,"Museumplein",0,["Platz zwischen den großen Museen.","Büyük müzelerin arasındaki meydan.","Square between the big museums."]],
+ rijks:["Rijksmuseum",52.3600,4.8852,"Rijksmuseum","https://www.rijksmuseum.nl/",["Niederländisches Nationalmuseum mit Rembrandt und Vermeer.","Rembrandt ve Vermeer eserleriyle Hollanda ulusal müzesi.","Dutch national museum with Rembrandt and Vermeer."]],
+ vondel:["Vondelpark",52.3580,4.8686,"Vondelpark",0,["Der große Stadtpark.","Şehrin büyük parkı.","The big city park."]],
+ pijp:["De Pijp",52.3547,4.8936,"De Pijp",0,["Lebendiges Viertel mit Cafés und Restaurants.","Kafeler ve restoranlarla canlı bir semt.","Lively quarter with cafés and restaurants."]],
+ cuyp:["Albert Cuyp Markt",52.3558,4.8935,"Albert Cuyp Market",0,["Großer Straßenmarkt in De Pijp.","De Pijp'teki büyük sokak pazarı.","Large street market in De Pijp."]],
+ spui:["Spui",52.3688,4.8892,"Spui (Amsterdam)",0,["Platz mit Buchhandlungen und Cafés.","Kitabevleri ve kafelerle çevrili meydan.","Square with bookshops and cafés."]],
+ negen:["De 9 Straatjes",52.3703,4.8853,"Negen Straatjes","https://de9straatjes.nl/",["Neun kleine Einkaufsstraßen zwischen den Grachten.","Kanallar arasındaki dokuz küçük alışveriş sokağı.","Nine small shopping streets between the canals."]],
+ jordaan:["Jordaan",52.3750,4.8810,"Jordaan",0,["Kleine Gassen, Cafés und Boutiquen.","Dar sokaklar, kafeler ve butikler.","Narrow lanes, cafés and boutiques."]],
+ wester:["Westerkerk",52.3745,4.8840,"Westerkerk","https://www.westerkerk.nl/",["Kirche mit dem höchsten Turm der Altstadt.","Eski şehrin en yüksek kuleli kilisesi.","Church with the tallest tower in the old town."]],
+ noorder:["Noordermarkt",52.3797,4.8862,"Noordermarkt",0,["Platz mit Markt im Jordaan.","Jordaan'da pazar kurulan meydan.","Market square in the Jordaan."]]
+};
+
+/* ===== Tage: Blöcke mit h=[de,tr,en], t=Zeit, n=Hinweis, rows=Zugdaten, items=[[Ort, Marke f/m/o]] ===== */
+const DAYS = [
+ {d:"2026-12-13",c:"par",h:["Ankunft in Paris","Paris'e varış","Arrival in Paris"],b:[
+  {h:["Ankunft Gare de l'Est","Gare de l'Est'e varış","Arrival at Gare de l'Est"],t:"14:50",n:["Erste Erkundung auf dem Weg zur Unterkunft.","Konaklama yerine giderken ilk keşif.","First look around on the way to the flat."],items:[["est",""],["arc","m"],["champs","m"],["petit",""],["alex","m"]]},
+  {h:["Check-in","Giriş","Check-in"],t:"17:00",items:[["chevert","f"]]},
+  {h:["Must-sees in der Umgebung","Çevredeki mutlaka görülecekler","Must-sees nearby"],items:[["eiffel","m"],["mars","m"],["inval","m"]]},
+  {h:["Kleine optionale Ideen","Küçük isteğe bağlı fikirler","Small optional ideas"],items:[["cler","o"],["seine","o"],["concorde","o"],["troca","o"]]},
+  {h:["Abendessen","Akşam yemeği","Dinner"],t:"21:30",items:[["margaux","f"]]}]},
+ {d:"2026-12-14",c:"par",h:["Louvre & Montmartre","Louvre ve Montmartre","Louvre & Montmartre"],b:[
+  {h:["Snacks unterwegs","Yolda atıştırmalıklar","Snacks on the way"],n:["Croissants, Pain au Chocolat, Baguette, Pâtisserie und Kaffee für zwischendurch.","Kruvasan, pain au chocolat, baget, pasta ve kahve.","Croissants, pain au chocolat, baguette, pastry and coffee along the way."]},
+  {h:["Louvre","Louvre","Louvre"],t:"11:00",n:["Unterwegs kann man an der Champs-Élysées aussteigen.","Yolda Champs-Élysées'de inilebilir.","You can get off at the Champs-Élysées on the way."],items:[["louvre","f"]]},
+  {h:["Must-sees in Montmartre","Montmartre'da mutlaka görülecekler","Must-sees in Montmartre"],items:[["cimm","m"],["moulin","m"],["jetaime","m"],["sacre","m"],["tertre","m"]]},
+  {h:["Kleine Entdeckungen in Montmartre","Montmartre'da küçük keşifler","Small discoveries in Montmartre"],items:[["rose","o"],["abreuv","o"],["dalida","o"],["galette","o"],["mmont","o"],["vigne","o"]]},
+  {h:["Richtung Süden, 9. Arrondissement","Güneye doğru, 9. bölge","Heading south, 9th arrondissement"],items:[["pigalle",""],["martyrs",""],["romant",""]]},
+  {h:["Abendessen","Akşam yemeği","Dinner"],t:"19:00",items:[["potager","f"]]}]},
+ {d:"2026-12-15",c:"par",h:["Île de la Cité, Marais & Bastille","Île de la Cité, Marais ve Bastille","Île de la Cité, Marais & Bastille"],b:[
+  {h:["Frühstück & Île de la Cité","Kahvaltı ve Île de la Cité","Breakfast & Île de la Cité"],items:[["notre","m"],["viviani",""],["jean23",""],["shakes",""]]},
+  {h:["Sainte-Chapelle","Sainte-Chapelle","Sainte-Chapelle"],t:"13:00",items:[["chapelle","f"]]},
+  {h:["Einkehr","Mola","Break"],t:"15:00",items:[["livres",""]]},
+  {h:["Über die Seine","Seine'in karşısına","Across the Seine"],items:[["ima",""]]},
+  {h:["Spaziergang Richtung Marais","Marais'ye doğru yürüyüş","Walk towards the Marais"],items:[["hdv",""],["stpaul",""],["rosiers",""],["brigat",""]]},
+  {h:["Place des Vosges","Place des Vosges","Place des Vosges"],items:[["vosges","m"],["hugo","o"]]},
+  {h:["Richtung Bastille","Bastille'e doğru","Towards Bastille"],items:[["viaduc",""],["coulee","o"],["rivoli","o"]]},
+  {h:["Abendessen (optional)","Akşam yemeği (isteğe bağlı)","Dinner (optional)"],t:"19:30",items:[["brutus","o"]]}]},
+ {d:"2026-12-16",c:"ams",h:["Anreise & Grachtenfahrt","Yolculuk ve kanal turu","Journey & canal cruise"],b:[
+  {h:["Eurostar 9315","Eurostar 9315","Eurostar 9315"],t:"08:25",rows:[[["Am Bahnhof sein","Garda olun","Be at the station"],"08:05"],[["Paris Gare du Nord ab","Paris Gare du Nord kalkış","Paris Gare du Nord dep."],"08:25"],[["Amsterdam Centraal an","Amsterdam Centraal varış","Amsterdam Centraal arr."],"11:50"],[["Wagen","Vagon","Coach"],"16"],[["Plätze","Koltuklar","Seats"],"75 · 76 · 81–84"]],n:["In den Niederlanden den QR-Code an den Bahnhofsschranken scannen. Android: NFC dabei ausschalten.","Hollanda'da gar turnikelerinde QR kodunu okutun. Android: bu sırada NFC'yi kapatın.","In the Netherlands, scan the QR code at the station gates. Android: switch NFC off while doing so."],items:[["nord","f"],["centraal",""]]},
+  {h:["Hotel","Otel","Hotel"],items:[["westcord",""]]},
+  {h:["Grachtenfahrt","Kanal turu","Canal cruise"],t:"14:30",items:[["gracht","f"]]},
+  {h:["Erste Erkundung der Innenstadt","Şehir merkezinde ilk keşif","First look around the centre"],n:["Danach gemütlicher Abend entlang der Grachten.","Sonra kanallar boyunca keyifli bir akşam.","Then a relaxed evening along the canals."],items:[["dam",""],["paleis",""],["begijn","o"]]}]},
+ {d:"2026-12-17",c:"ams",h:["Van Gogh Museum & De Pijp","Van Gogh Müzesi ve De Pijp","Van Gogh Museum & De Pijp"],b:[
+  {h:["Van Gogh Museum","Van Gogh Müzesi","Van Gogh Museum"],t:"11:00",items:[["vgogh","f"]]},
+  {h:["Anschließend","Sonrasında","Afterwards"],n:["Nachmittag entspannt halten, Abend in der Innenstadt.","Öğleden sonrayı sakin geçirin, akşam şehir merkezinde.","Keep the afternoon relaxed, evening in the centre."],items:[["mplein",""],["rijks",""],["vondel",""],["pijp",""],["cuyp","o"]]}]},
+ {d:"2026-12-18",c:"ams",h:["Rijksmuseum, Begijnhof & Jordaan","Rijksmuseum, Begijnhof ve Jordaan","Rijksmuseum, Begijnhof & Jordaan"],b:[
+  {h:["Rijksmuseum","Rijksmuseum","Rijksmuseum"],t:"12:30",items:[["rijks","f"]]},
+  {h:["Richtung Innenstadt","Şehir merkezine doğru","Towards the centre"],n:["Zeit zum Bummeln und für eine Café-Pause einplanen.","Gezinmek ve bir kahve molası için zaman ayırın.","Leave time to stroll and for a café break."],items:[["begijn",""],["spui",""],["negen",""],["jordaan",""],["wester",""],["noorder","o"]]}]},
+ {d:"2026-12-19",c:"ams",h:["Rückreise nach Hamburg","Hamburg'a dönüş","Return to Hamburg"],b:[
+  {h:["Vormittag","Öğleden önce","Morning"],n:["Frühstück, letzter Spaziergang, Check-out und Gepäck im Hotel unterstellen.","Kahvaltı, son bir yürüyüş, çıkış ve bavulları otele bırakma.","Breakfast, a last walk, check-out and leave the bags at the hotel."],items:[["westcord",""]]},
+  {h:["ICE 241","ICE 241","ICE 241"],t:"16:00",rows:[[["Amsterdam Centraal ab","Amsterdam Centraal kalkış","Amsterdam Centraal dep."],"16:00 · Gl. 5b"],[["Hamburg Hbf an","Hamburg Hbf varış","Hamburg Hbf arr."],"20:49 · Gl. 12"],[["Wagen","Vagon","Coach"],"23"],[["Plätze","Koltuklar","Seats"],"81 · 82 · 85 · 86"]],n:["Rechtzeitig am Bahnhof sein. Ausweis und BahnCard mitnehmen, das Ticket gilt nur für diesen Zug.","Gara zamanında gelin. Kimlik ve BahnCard yanınızda olsun; bilet yalnızca bu tren için geçerli.","Be at the station in good time. Bring ID and BahnCard; the ticket is valid for this train only."],items:[["centraal","f"]]}]}
+];
+
+/* ===== Coffeeshops: feste Liste (ungefähre Lage), wird live aus OpenStreetMap ergänzt ===== */
+let SHOPS = [
+ ["Terps Army 2 · Zieseniskade 22",52.3619,4.8866,1],["Resin · Hekelveld 7 (Centraal)",52.3775,4.8950,1],
+ ["Grey Area",52.3747,4.8884],["Boerejongens Centrum",52.3653,4.8983],["Coffeeshop Amsterdam",52.3800,4.8925],
+ ["De Tweede Kamer",52.3690,4.8900],["Abraxas",52.3722,4.8915],["Green House Centrum",52.3712,4.8963],
+ ["Barney's",52.3812,4.8890],["The Bulldog The First",52.3742,4.8985],["Dampkring",52.3678,4.8905],
+ ["The Plug",52.3745,4.8915],["Katsu",52.3552,4.8925],["La Tertulia",52.3697,4.8826]
+].map(s=>({n:s[0],ll:[s[1],s[2]],star:!!s[3]}));
+
+/* ===== Zustand ===== */
+const $=s=>document.querySelector(s);
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+let lang=store.get("lang")||(["de","tr","en"].includes((navigator.language||"de").slice(0,2))?navigator.language.slice(0,2):"de");
+const todayStr=new Date().toLocaleDateString("sv-SE");
+let cur=Math.max(0,DAYS.findIndex(d=>d.d===todayStr));
+let pos=null,watchId=null,shopsOn=false,liveTried=false;
+const L3=a=>a[{de:0,tr:1,en:2}[lang]];
+const T=k=>UI[lang][k];
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+function meters(a,b){const R=6371000,r=Math.PI/180,dl=(b[0]-a[0])*r,dn=(b[1]-a[1])*r;
+  const h=Math.sin(dl/2)**2+Math.cos(a[0]*r)*Math.cos(b[0]*r)*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(h))}
+const walkMin=m=>Math.max(1,Math.round(m*1.25/78));           // 25 % Umweg, ca. 4,7 km/h
+const fmtDist=m=>m<950?Math.round(m/10)*10+" m":(m/1000).toFixed(1).replace(".",lang==="en"?".":",")+" km";
+const cityName=c=>c==="par"?"Paris":"Amsterdam";
+const mapsUrl=(q)=>"https://www.google.com/maps/dir/?api=1&travelmode=walking&destination="+encodeURIComponent(q);
+const wikiUrl=(term)=>"https://"+lang+".wikipedia.org/w/index.php?search="+encodeURIComponent(term);
+function toast(msg){const t=$("#toast");t.textContent=msg;t.classList.add("on");clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove("on"),6000)}
+
+/* ===== Karte ===== */
+const map=L.map("map",{zoomControl:false,attributionControl:true}).setView([48.8606,2.3376],13);
+const dark=matchMedia("(prefers-color-scheme:dark)").matches;
+L.tileLayer("https://{s}.basemaps.cartocdn.com/"+(dark?"dark_all":"rastertiles/voyager")+"/{z}/{x}/{y}{r}.png",
+  {maxZoom:19,subdomains:"abcd",attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> © <a href="https://carto.com/attributions">CARTO</a>'}).addTo(map);
+const pinLayer=L.layerGroup().addTo(map), shopLayer=L.layerGroup().addTo(map);
+let meMarker=null, pins={};
+
+function popup(name,q,extra){return "<b>"+esc(name)+"</b>"+(extra?"<br>"+esc(extra):"")+'<br><a href="'+mapsUrl(q)+'" target="_blank" rel="noopener">'+T("route")+" →</a>"}
+
+function nextUp(day){
+  if(day.d!==todayStr) return "";
+  const now=new Date(), nowMin=now.getHours()*60+now.getMinutes();
+  const b=day.b.find(b=>b.t&&(+b.t.slice(0,2))*60+(+b.t.slice(3))>nowMin); if(!b) return "";
+  const diff=(+b.t.slice(0,2))*60+(+b.t.slice(3))-nowMin, hh=Math.floor(diff/60), mm=diff%60;
+  const dur=(hh?hh+" h ":"")+mm+" min";
+  return '<div class="next"><time>'+b.t+"</time><div><small>"+T("next")+"</small>"+esc(L3(b.h))+"</div><span>"+(lang==="tr"?dur+" sonra":T("inT")+" "+dur)+"</span></div>";
+}
+function render(){
+  document.documentElement.lang=lang;
+  document.querySelectorAll(".lang button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.lang===lang));
+  $("#days").innerHTML=DAYS.map((d,i)=>{const dt=new Date(d.d+"T12:00:00");
+    return '<button class="day '+d.c+(d.d===todayStr?" today":"")+'" data-i="'+i+'" aria-pressed="'+(i===cur)+'"><span>'+
+      new Intl.DateTimeFormat(lang,{weekday:"short"}).format(dt).replace(".","")+"</span><b>"+dt.getDate()+"</b></button>"}).join("");
+  const day=DAYS[cur], city=cityName(day.c), stage=cur<3?0:cur<6?1:2;
+  document.body.dataset.c=day.c;
+  pinLayer.clearLayers(); pins={}; let n=0, bounds=[];
+  let html='<div class="hero"><div class="kicker">'+T("dayN")+" "+(cur+1)+"/"+DAYS.length+" · "+
+    new Intl.DateTimeFormat(lang,{weekday:"long",day:"numeric",month:"long"}).format(new Date(day.d+"T12:00:00"))+"</div>"+
+    '<div class="city">'+city+"</div><h2>"+esc(L3(day.h))+"</h2>"+
+    '<div class="rl">'+["Paris","Amsterdam","Hamburg"].map((s,i)=>(i?'<i class="'+(i<=stage&&(cur===3||cur===6||i<stage)?"full":"")+'"></i>':"")+'<span class="st'+(i<=stage?" on":"")+'">'+s+"</span>").join("")+"</div></div>"+nextUp(day);
+  day.b.forEach(b=>{
+    html+='<section class="block'+(b.t?" timed":"")+'"><div class="bh">'+(b.t?"<time>"+b.t+"</time>":"")+"<h3>"+esc(L3(b.h))+"</h3></div>";
+    if(b.rows) html+='<div class="rows">'+b.rows.map(r=>"<div><span>"+esc(L3(r[0]))+"</span><b>"+esc(r[1])+"</b></div>").join("")+"</div>";
+    if(b.n) html+='<p class="note">'+esc(L3(b.n))+"</p>";
+    if(b.items){ html+='<div class="stops">';
+      b.items.forEach(([id,tag])=>{const p=P[id], has=!!p[1], q=p[0].replace(/\s*\(.*\)/,"")+", "+city; let num="·";
+        if(has){ if(!pins[id]){n++;num=n;if((p[1]>50)===(day.c==="ams"))bounds.push([p[1],p[2]]);
+            pins[id]=L.marker([p[1],p[2]],{icon:L.divIcon({className:"",html:'<div class="pin '+tag+'"><span>'+n+"</span></div>",iconSize:[28,28],iconAnchor:[5,28],popupAnchor:[9,-26]})})
+              .bindPopup(popup(p[0],q)).on("click",()=>focusCard(id)).addTo(pinLayer); pins[id].num=n;
+          } else num=pins[id].num; }
+        html+='<article class="stop" id="s-'+id+'"><div><h4><button class="num '+(has?tag:"x")+'" data-id="'+id+'" aria-label="'+esc(p[0])+'">'+num+"</button>"+esc(p[0])+
+          (tag?' <span class="pill '+tag+'">'+T(tag)+"</span>":"")+"</h4><p>"+esc(L3(p[5]))+"</p>"+(has?'<span class="dist" data-ll="'+p[1]+","+p[2]+'"></span>':"")+"</div>"+
+          (p[3]?'<img class="th" alt="" hidden data-w="'+esc(p[3])+'">':"")+
+          '<div class="acts"><a class="go" href="'+mapsUrl(q)+'" target="_blank" rel="noopener">'+T("route")+" ↗</a>"+
+          (p[4]?'<a href="'+p[4]+'" target="_blank" rel="noopener">'+T("web")+"</a>":"")+
+          (p[3]?'<a href="'+wikiUrl(p[3])+'" target="_blank" rel="noopener">'+T("wiki")+"</a>":"")+"</div></article>"; });
+      html+="</div>"; }
+    html+="</section>";
+  });
+  html+='<div class="links">'+(CONFIG.splitwise?'<a href="'+CONFIG.splitwise+'" target="_blank" rel="noopener">'+T("split")+" ↗</a>":"<span>Splitwise · "+T("soon")+"</span>")+
+        (CONFIG.documents?'<a href="'+CONFIG.documents+'" target="_blank" rel="noopener">'+T("docs")+" ↗</a>":"<span>"+T("docs")+" · "+T("soon")+"</span>")+"</div>"+
+        '<p class="foot">'+T("approx")+"</p>";
+  $("#list").innerHTML=html; $("#list").scrollTop=0;
+  if(bounds.length) map.fitBounds(bounds,{padding:[34,34],maxZoom:16});
+  $("#gpsbtn span").textContent=watchId!==null?T("gpsOn"):T("gpsOff");
+  $("#shopbtn").hidden=day.c!=="ams";
+  if(day.c!=="ams"&&shopsOn){shopsOn=false;$("#shopbtn").setAttribute("aria-pressed","false")}
+  updateDistances(); updateShops(); loadThumbs();
+}
+/* Fotos: kleines Vorschaubild aus Wikipedia, nur wenn es eines gibt */
+const thumbCache={};
+function thumbFor(term){
+  if(thumbCache[term]) return thumbCache[term];
+  const saved=store.get("th:"+term); if(saved!==null) return thumbCache[term]=Promise.resolve(saved);
+  const tryWiki=(w)=>fetch("https://"+w+".wikipedia.org/api/rest_v1/page/summary/"+encodeURIComponent(term.replace(/ /g,"_"))).then(r=>r.ok?r.json():Promise.reject()).then(j=>j.thumbnail?j.thumbnail.source:Promise.reject());
+  return thumbCache[term]=tryWiki("en").catch(()=>tryWiki("fr")).catch(()=>tryWiki("nl")).catch(()=>"").then(u=>{store.set("th:"+term,u);return u});
+}
+function loadThumbs(){document.querySelectorAll(".th").forEach(img=>thumbFor(img.dataset.w).then(u=>{if(u){img.src=u;img.hidden=false}}).catch(()=>{}))}
+function focusCard(id){document.querySelectorAll(".stop.hl").forEach(e=>e.classList.remove("hl"));
+  const el=document.getElementById("s-"+id); if(el){el.classList.add("hl");el.scrollIntoView({behavior:"smooth",block:"center"})}}
+function updateDistances(){document.querySelectorAll(".dist").forEach(el=>{
+  if(!pos){el.textContent="";return} const m=meters(pos,el.dataset.ll.split(",").map(Number));
+  el.textContent=m<30000?fmtDist(m)+" · "+walkMin(m)+" "+T("walk"):""})}
+
+/* ===== GPS ===== */
+function gpsToggle(){
+  if(watchId!==null){navigator.geolocation.clearWatch(watchId);watchId=null;pos=null;if(meMarker){meMarker.remove();meMarker=null}
+    $("#gpsbtn").setAttribute("aria-pressed","false");$("#gpsbtn span").textContent=T("gpsOff");updateDistances();updateShops();return}
+  if(!window.isSecureContext||!navigator.geolocation){toast(T("gpsHttps"));return}
+  let first=true;
+  watchId=navigator.geolocation.watchPosition(p=>{pos=[p.coords.latitude,p.coords.longitude];
+      if(!meMarker) meMarker=L.marker(pos,{icon:L.divIcon({className:"",html:'<div class="me"></div>',iconSize:[16,16],iconAnchor:[8,8]}),zIndexOffset:1000}).addTo(map); else meMarker.setLatLng(pos);
+      if(first){first=false;map.setView(pos,Math.max(map.getZoom(),15))}
+      updateDistances();updateShops()},
+    e=>{toast(e.code===1?T("gpsDenied"):T("gpsNone"));if(e.code===1&&watchId!==null)gpsToggle()},
+    {enableHighAccuracy:true,maximumAge:5000,timeout:20000});
+  $("#gpsbtn").setAttribute("aria-pressed","true");$("#gpsbtn span").textContent=T("gpsOn");
+}
+
+/* ===== Coffeeshops ===== */
+function loadLiveShops(){ if(liveTried)return; liveTried=true;
+  const use=list=>{list.forEach(s=>{if(!SHOPS.some(k=>meters(k.ll,s.ll)<60))SHOPS.push(s)});updateShops()};
+  const cached=store.get("shops2"); if(cached){try{use(JSON.parse(cached));return}catch(e){}}
+  const bb="(52.345,4.855,52.392,4.935)";
+  const q="[out:json][timeout:20];(nwr[shop=cannabis]"+bb+";nwr[shop=coffeeshop]"+bb+";nwr[amenity=coffeeshop]"+bb+";);out center tags;";
+  fetch("https://overpass-api.de/api/interpreter",{method:"POST",body:"data="+encodeURIComponent(q)}).then(r=>r.json()).then(j=>{
+    const list=(j.elements||[]).map(e=>({n:(e.tags&&e.tags.name)||"Coffeeshop",ll:[e.lat||(e.center&&e.center.lat),e.lon||(e.center&&e.center.lon)]})).filter(s=>s.ll[0]);
+    store.set("shops2",JSON.stringify(list));use(list)}).catch(()=>{});
+}
+function updateShops(){
+  shopLayer.clearLayers(); const bar=$("#shopbar");
+  if(!shopsOn){bar.classList.remove("on");return}
+  let best=null;
+  SHOPS.forEach(s=>{const m=pos?meters(pos,s.ll):null; if(m!==null&&(!best||m<best.m))best={s,m};
+    L.marker(s.ll,{icon:L.divIcon({className:"",html:'<div class="shop'+(s.star?" star":"")+(m!==null&&m<350?" near":"")+'">'+(s.star?"★":"")+"</div>",iconSize:[22,22],iconAnchor:[11,11]}),zIndexOffset:s.star?500:0})
+     .bindPopup(popup(s.n,s.n.split(" · ")[0]+" coffeeshop, Amsterdam",m!==null?fmtDist(m)+" · "+walkMin(m)+" "+T("walk"):"")).addTo(shopLayer)});
+  bar.classList.add("on");
+  if(!pos) bar.innerHTML="<div>"+T("needGps")+"<small>"+T("shopNote")+"</small></div>";
+  else if(!best||best.m>15000) bar.innerHTML="<div>"+T("far")+"</div>";
+  else bar.innerHTML="<b>"+walkMin(best.m)+"</b><div>"+T("walk")+" · "+fmtDist(best.m)+"<small>"+T("near")+": "+esc(best.s.n)+"</small></div>"+
+    '<a href="'+mapsUrl(best.s.n.split(" · ")[0]+" coffeeshop, Amsterdam")+'" target="_blank" rel="noopener">'+T("route")+"</a>";
+}
+
+/* ===== Bedienung ===== */
+$("#days").addEventListener("click",e=>{const b=e.target.closest(".day");if(b){cur=+b.dataset.i;render()}});
+document.querySelector(".lang").addEventListener("click",e=>{const b=e.target.closest("button");if(b){lang=b.dataset.lang;store.set("lang",lang);render()}});
+$("#list").addEventListener("click",e=>{const b=e.target.closest(".num");if(b&&pins[b.dataset.id]){const m=pins[b.dataset.id];map.setView(m.getLatLng(),Math.max(map.getZoom(),16));m.openPopup();focusCard(b.dataset.id)}});
+$("#gpsbtn").addEventListener("click",gpsToggle);
+$("#sizebtn").addEventListener("click",()=>{document.body.classList.toggle("bigmap");setTimeout(()=>map.invalidateSize(),380)});
+setInterval(()=>{const n=document.querySelector(".next");if(n){const d=document.createElement("div");d.innerHTML=nextUp(DAYS[cur]);n.replaceWith(d.firstChild||"")}},60000);
+$("#shopbtn").addEventListener("click",()=>{shopsOn=!shopsOn;$("#shopbtn").setAttribute("aria-pressed",shopsOn);if(shopsOn)loadLiveShops();updateShops()});
+render();
+</script>
+</body>
+</html>
