@@ -56,6 +56,9 @@ h1 i{font-style:normal;color:var(--acc)}
 .mapbtns{position:absolute;right:10px;top:10px;z-index:500;display:flex;flex-direction:column;gap:8px;align-items:flex-end}
 .mapbtn{background:var(--card);border:0;border-radius:999px;padding:9px 13px;font:600 12px var(--body);box-shadow:0 2px 10px rgba(0,0,0,.22);display:flex;align-items:center;gap:7px}
 .mapbtn[hidden]{display:none}
+.herelist{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.herelist a{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:13px 14px;border-radius:12px;background:var(--line);color:inherit;text-decoration:none}
+.herelist span{flex:none;font-size:12px;color:var(--muted)}
 .mapbtn .dot{width:9px;height:9px;border-radius:50%;background:var(--muted)}
 .mapbtn[aria-pressed=true]{background:var(--head);color:#fff}
 #gpsbtn[aria-pressed=true] .dot{background:#4aa3ff;box-shadow:0 0 0 3px rgba(74,163,255,.35)}
@@ -228,6 +231,7 @@ body[data-c=ams] .card.ev{background:linear-gradient(135deg,#0e2a2b,#1f6f6a 55%,
   <div id="shopbar" aria-live="polite"></div>
   <div class="mapbtns">
     <button class="mapbtn" id="gpsbtn" aria-pressed="false"><i class="dot"></i><span>GPS</span></button>
+    <button class="mapbtn" id="herebtn"><svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 15h-2v-6h2zm0-8h-2V7h2z"/></svg><span>Was ist hier?</span></button>
     <button class="mapbtn" id="homebtn"><svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><path d="M12 3 2 12h3v9h5v-6h4v6h5v-9h3z"/></svg><span>Zuhause</span></button>
     <button class="mapbtn" id="shopbtn" aria-pressed="false" hidden><i class="dot"></i><span>Coffeeshops</span></button>
   </div>
@@ -255,19 +259,19 @@ const CONFIG = {
 
 /* ===== Texte der Oberfläche ===== */
 const UI = {
-  de:{gpsOn:"GPS an",gpsOff:"GPS",route:"Route",web:"Website",wiki:"Geschichte",f:"gebucht",m:"Must-see",o:"optional",
+  de:{here:"Was ist hier?",hereWait:"Schaue nach, was hier ist …",hereNone:"Hier habe ich nichts gefunden",hereSub:"In deiner Nähe",street:"Straße",gpsOn:"GPS an",gpsOff:"GPS",route:"Route",web:"Website",wiki:"Geschichte",f:"gebucht",m:"Must-see",o:"optional",
       near:"Nächster Coffeeshop",walk:"Min. zu Fuß",needGps:"GPS einschalten, dann zeigt die App den nächsten Coffeeshop und die Gehzeit.",
       far:"Kein Coffeeshop in der Nähe gefunden.",shopNote:"Zutritt ab 18, Ausweis mitnehmen.",split:"Splitwise öffnen",docs:"Tickets & Dokumente",soon:"Link folgt",
       approx:"Pins und Gehzeiten sind Näherungen. Kartendaten © OpenStreetMap.",
       gpsDenied:"Standort nicht freigegeben. Bitte in den Browser-Einstellungen für diese Seite erlauben.",gpsNone:"Standort gerade nicht verfügbar.",gpsHttps:"GPS funktioniert nur, wenn die Seite über https geöffnet ist.",
       away:"entfernt",today:"heute",pass:"Reisepass",stamp:"Stempeln",stamped:"Gestempelt",arrived:"Angekommen",listen:"Vorlesen",stop:"Stopp",more:"Mehr auf Wikipedia",close:"Schließen",rain:"Regen",loading:"Lade Geschichte …",stampsOf:"Stempel",event:"Event",onNow:"Gerade los in der Stadt",info:"Infos",home:"Zuhause",homeSub:"Unterkunft",gpsWait:"Suche Standort …",gpsFound:"Standort gefunden",next:"Als Nächstes",inT:"in",dayN:"Tag"},
-  tr:{gpsOn:"GPS açık",gpsOff:"GPS",route:"Yol tarifi",web:"Web sitesi",wiki:"Tarihçe",f:"rezerve",m:"Mutlaka gör",o:"isteğe bağlı",
+  tr:{here:"Burası neresi?",hereWait:"Burası aranıyor …",hereNone:"Burada bir şey bulunamadı",hereSub:"Yakınında",street:"Sokak",gpsOn:"GPS açık",gpsOff:"GPS",route:"Yol tarifi",web:"Web sitesi",wiki:"Tarihçe",f:"rezerve",m:"Mutlaka gör",o:"isteğe bağlı",
       near:"En yakın coffeeshop",walk:"dk yürüyerek",needGps:"GPS'i açın; uygulama en yakın coffeeshop'u ve yürüme süresini gösterir.",
       far:"Yakında coffeeshop bulunamadı.",shopNote:"Giriş 18 yaş üstü, kimlik gerekli.",split:"Splitwise'ı aç",docs:"Biletler ve belgeler",soon:"Bağlantı eklenecek",
       approx:"İşaretler ve yürüme süreleri yaklaşık değerlerdir. Harita verileri © OpenStreetMap.",
       gpsDenied:"Konum izni verilmedi. Lütfen tarayıcı ayarlarından bu sayfa için izin verin.",gpsNone:"Konum şu anda alınamıyor.",gpsHttps:"GPS yalnızca sayfa https üzerinden açıldığında çalışır.",
       away:"uzaklıkta",today:"bugün",pass:"Seyahat pasaportu",stamp:"Damgala",stamped:"Damgalandı",arrived:"Vardınız",listen:"Sesli dinle",stop:"Durdur",more:"Vikipedi'de devamı",close:"Kapat",rain:"Yağmur",loading:"Hikâye yükleniyor …",stampsOf:"damga",event:"Etkinlik",onNow:"Şehirde şu an neler var",info:"Bilgi",home:"Ev",homeSub:"Konaklama",gpsWait:"Konum aranıyor …",gpsFound:"Konum bulundu",next:"Sıradaki",inT:"",dayN:"Gün"},
-  en:{gpsOn:"GPS on",gpsOff:"GPS",route:"Directions",web:"Website",wiki:"History",f:"booked",m:"Must-see",o:"optional",
+  en:{here:"What's here?",hereWait:"Looking up where you are …",hereNone:"Nothing found here",hereSub:"Near you",street:"Street",gpsOn:"GPS on",gpsOff:"GPS",route:"Directions",web:"Website",wiki:"History",f:"booked",m:"Must-see",o:"optional",
       near:"Nearest coffeeshop",walk:"min walk",needGps:"Turn on GPS and the app shows the nearest coffeeshop and the walking time.",
       far:"No coffeeshop found nearby.",shopNote:"18+ only, bring ID.",split:"Open Splitwise",docs:"Tickets & documents",soon:"Link to follow",
       approx:"Pins and walking times are approximate. Map data © OpenStreetMap.",
@@ -472,6 +476,7 @@ function render(){
     .bindPopup(()=>popup(T("home")+" · "+hp[0],hq,pos?fmtDist(meters(pos,[hp[1],hp[2]]))+" · "+walkMin(meters(pos,[hp[1],hp[2]]))+" "+T("walk"):T("homeSub"))).addTo(pinLayer);
   pins[hid]=homeMarker; homeMarker.num="⌂"; bounds.push([hp[1],hp[2]]);
   $("#homebtn span").textContent=T("home");
+  $("#herebtn span").textContent=T("here");
   let html='<div class="hero"><div class="kicker">'+T("dayN")+" "+(cur+1)+"/"+DAYS.length+" · "+
     new Intl.DateTimeFormat(lang,{weekday:"long",day:"numeric",month:"long"}).format(new Date(day.d+"T12:00:00"))+"</div>"+
     '<div class="city">'+city+"</div><h2>"+esc(L3(day.h))+"</h2>"+
@@ -671,6 +676,31 @@ $("#list").addEventListener("click",e=>{const o=e.target.closest("[data-open]");
   const im=e.target.closest(".th");if(im){openSheet(im.closest(".stop").id.slice(2));return}
   const b=e.target.closest(".num");if(b&&pins[b.dataset.id])pickCard(b.dataset.id)});
 $("#gpsbtn").addEventListener("click",gpsToggle);
+/* ===== Was ist hier? Die 3 nächsten Wikipedia-Orte plus die Straße zur Auswahl ===== */
+function hereLookup(ll){
+  const geo=l=>fetch("https://"+l+".wikipedia.org/w/api.php?action=query&list=geosearch&gscoord="+ll[0]+"|"+ll[1]+"&gsradius=300&gslimit=3&format=json&origin=*")
+    .then(r=>r.json()).then(j=>((j.query&&j.query.geosearch)||[]).map(g=>({t:g.title,d:g.dist,u:"https://"+l+".m.wikipedia.org/wiki/"+encodeURIComponent(g.title.replace(/ /g,"_"))}))).catch(()=>[]);
+  const street=fetch("https://nominatim.openstreetmap.org/reverse?format=json&zoom=17&accept-language="+lang+"&lat="+ll[0]+"&lon="+ll[1]).then(r=>r.json())
+    .then(j=>{const a=j.address||{}, s=a.road||a.pedestrian||a.square||a.neighbourhood||a.suburb, c=a.city||a.town||"";
+      return s?{t:s,s:1,u:"https://"+lang+".m.wikipedia.org/w/index.php?search="+encodeURIComponent(s+" "+c)}:null}).catch(()=>null);
+  return Promise.all([geo(lang).then(r=>r.length||lang==="en"?r:geo("en")),street]).then(([r,s])=>s?r.concat(s):r);
+}
+function showHere(list){
+  stopSay(); sheetId=null;
+  $("#sheet").innerHTML='<button class="x" data-close aria-label="'+T("close")+'">×</button><div class="kicker">'+T("hereSub")+"</div><h3>"+T("here")+"</h3>"+
+    (list.length?'<div class="herelist">'+list.map(o=>'<a href="'+o.u+'" target="_blank" rel="noopener"><b>'+esc(o.t)+"</b><span>"+(o.s?T("street"):fmtDist(o.d))+" ↗</span></a>").join("")+"</div>"
+      :'<p class="sdesc">'+T("hereNone")+"</p>");
+  $("#sheet").classList.add("on"); $("#scrim").classList.add("on");
+}
+$("#herebtn").addEventListener("click",()=>{
+  if(!window.isSecureContext||!navigator.geolocation){toast(T("gpsHttps"));return}
+  toast(T("hereWait"));
+  const go=ll=>hereLookup(ll).then(showHere);
+  if(pos&&lastAcc<=40){go(pos);return}               // nur einen wirklich genauen GPS-Wert übernehmen
+  navigator.geolocation.getCurrentPosition(p=>go([p.coords.latitude,p.coords.longitude]),
+    e=>toast(e.code===1?T("gpsDenied"):T("gpsNone")),
+    {enableHighAccuracy:true,timeout:15000,maximumAge:0});
+});
 $("#homebtn").addEventListener("click",()=>{if(homeMarker){flyTo(homeMarker.getLatLng(),15);setTimeout(()=>homeMarker.openPopup(),650)}});
 (function(){const plan=$("#plan"), cards=$("#cards"), list=$("#list");let cst=null;
   const now=()=>performance.now();
