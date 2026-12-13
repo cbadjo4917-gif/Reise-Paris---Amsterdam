@@ -182,19 +182,19 @@ const UI = {
       far:"Kein Coffeeshop in der Nähe gefunden.",shopNote:"Zutritt ab 18, Ausweis mitnehmen.",split:"Splitwise öffnen",docs:"Tickets & Dokumente",soon:"Link folgt",
       approx:"Pins und Gehzeiten sind Näherungen. Kartendaten © OpenStreetMap.",
       gpsDenied:"Standort nicht freigegeben. Bitte in den Browser-Einstellungen für diese Seite erlauben.",gpsNone:"Standort gerade nicht verfügbar.",gpsHttps:"GPS funktioniert nur, wenn die Seite über https geöffnet ist.",
-      away:"entfernt",today:"heute",next:"Als Nächstes",inT:"in",dayN:"Tag"},
+      away:"entfernt",today:"heute",gpsWait:"Suche Standort …",gpsFound:"Standort gefunden",next:"Als Nächstes",inT:"in",dayN:"Tag"},
   tr:{gpsOn:"GPS açık",gpsOff:"GPS",route:"Yol tarifi",web:"Web sitesi",wiki:"Tarihçe",f:"rezerve",m:"Mutlaka gör",o:"isteğe bağlı",
       near:"En yakın coffeeshop",walk:"dk yürüyerek",needGps:"GPS'i açın; uygulama en yakın coffeeshop'u ve yürüme süresini gösterir.",
       far:"Yakında coffeeshop bulunamadı.",shopNote:"Giriş 18 yaş üstü, kimlik gerekli.",split:"Splitwise'ı aç",docs:"Biletler ve belgeler",soon:"Bağlantı eklenecek",
       approx:"İşaretler ve yürüme süreleri yaklaşık değerlerdir. Harita verileri © OpenStreetMap.",
       gpsDenied:"Konum izni verilmedi. Lütfen tarayıcı ayarlarından bu sayfa için izin verin.",gpsNone:"Konum şu anda alınamıyor.",gpsHttps:"GPS yalnızca sayfa https üzerinden açıldığında çalışır.",
-      away:"uzaklıkta",today:"bugün",next:"Sıradaki",inT:"",dayN:"Gün"},
+      away:"uzaklıkta",today:"bugün",gpsWait:"Konum aranıyor …",gpsFound:"Konum bulundu",next:"Sıradaki",inT:"",dayN:"Gün"},
   en:{gpsOn:"GPS on",gpsOff:"GPS",route:"Directions",web:"Website",wiki:"History",f:"booked",m:"Must-see",o:"optional",
       near:"Nearest coffeeshop",walk:"min walk",needGps:"Turn on GPS and the app shows the nearest coffeeshop and the walking time.",
       far:"No coffeeshop found nearby.",shopNote:"18+ only, bring ID.",split:"Open Splitwise",docs:"Tickets & documents",soon:"Link to follow",
       approx:"Pins and walking times are approximate. Map data © OpenStreetMap.",
       gpsDenied:"Location not allowed. Please allow it for this page in your browser settings.",gpsNone:"Location unavailable right now.",gpsHttps:"GPS only works when the page is opened over https.",
-      away:"away",today:"today",next:"Up next",inT:"in",dayN:"Day"}
+      away:"away",today:"today",gpsWait:"Finding location …",gpsFound:"Location found",next:"Up next",inT:"in",dayN:"Day"}
 };
 
 /* ===== Orte: id:[Name, Breite, Länge, Wikipedia-Suchbegriff, Website, [de,tr,en]] ===== */
@@ -393,7 +393,7 @@ function render(){
         '<p class="foot">'+T("approx")+"</p>";
   $("#list").innerHTML=html; $("#list").scrollTop=0;
   if(bounds.length) map.fitBounds(bounds,{padding:[34,34],maxZoom:16});
-  $("#gpsbtn span").textContent=watchId!==null?T("gpsOn"):T("gpsOff");
+  $("#gpsbtn span").textContent=watchId!==null?(pos?T("gpsOn"):T("gpsWait")):T("gpsOff");
   $("#shopbtn").hidden=day.c!=="ams";
   if(day.c!=="ams"&&shopsOn){shopsOn=false;$("#shopbtn").setAttribute("aria-pressed","false")}
   updateDistances(); updateShops(); loadThumbs();
@@ -414,18 +414,30 @@ function updateDistances(){document.querySelectorAll(".dist").forEach(el=>{
   el.textContent=m<30000?fmtDist(m)+" · "+walkMin(m)+" "+T("walk"):""})}
 
 /* ===== GPS ===== */
-function gpsToggle(){
-  if(watchId!==null){navigator.geolocation.clearWatch(watchId);watchId=null;pos=null;if(meMarker){meMarker.remove();meMarker=null}
-    $("#gpsbtn").setAttribute("aria-pressed","false");$("#gpsbtn span").textContent=T("gpsOff");updateDistances();updateShops();return}
-  if(!window.isSecureContext||!navigator.geolocation){toast(T("gpsHttps"));return}
-  let first=true;
+let accCircle=null;
+function gpsStop(){navigator.geolocation.clearWatch(watchId);watchId=null;pos=null;
+  if(meMarker){meMarker.remove();meMarker=null} if(accCircle){accCircle.remove();accCircle=null}
+  $("#gpsbtn").setAttribute("aria-pressed","false");$("#gpsbtn span").textContent=T("gpsOff");updateDistances();updateShops()}
+function gpsStart(precise){
+  let first=!pos;
   watchId=navigator.geolocation.watchPosition(p=>{pos=[p.coords.latitude,p.coords.longitude];
-      if(!meMarker) meMarker=L.marker(pos,{icon:L.divIcon({className:"",html:'<div class="me"></div>',iconSize:[16,16],iconAnchor:[8,8]}),zIndexOffset:1000}).addTo(map); else meMarker.setLatLng(pos);
-      if(first){first=false;map.setView(pos,Math.max(map.getZoom(),15))}
+      const icon=L.divIcon({className:"",html:'<div class="me"></div>',iconSize:[16,16],iconAnchor:[8,8]});
+      if(!meMarker) meMarker=L.marker(pos,{icon,zIndexOffset:1000}).addTo(map); else meMarker.setLatLng(pos);
+      const r=Math.min(p.coords.accuracy||0,2000);
+      if(!accCircle) accCircle=L.circle(pos,{radius:r,color:"#2f8cff",weight:1,fillOpacity:.12,interactive:false}).addTo(map); else accCircle.setLatLng(pos).setRadius(r);
+      $("#gpsbtn span").textContent=T("gpsOn");
+      if(first){first=false;map.setView(pos,Math.max(map.getZoom(),15));toast(T("gpsFound")+" (±"+Math.round(p.coords.accuracy)+" m)")}
       updateDistances();updateShops()},
-    e=>{toast(e.code===1?T("gpsDenied"):T("gpsNone"));if(e.code===1&&watchId!==null)gpsToggle()},
-    {enableHighAccuracy:true,maximumAge:5000,timeout:20000});
-  $("#gpsbtn").setAttribute("aria-pressed","true");$("#gpsbtn span").textContent=T("gpsOn");
+    e=>{ if(e.code===1){toast(T("gpsDenied"));gpsStop();return}
+      if(precise&&!pos){navigator.geolocation.clearWatch(watchId);gpsStart(false);return}   // ohne Satellit über Netz versuchen
+      if(!pos) toast(T("gpsNone")) },
+    {enableHighAccuracy:precise,maximumAge:precise?5000:60000,timeout:precise?12000:30000});
+}
+function gpsToggle(){
+  if(watchId!==null){ if(pos&&map.distance(map.getCenter(),pos)>150){map.setView(pos,Math.max(map.getZoom(),15));return} gpsStop();return }
+  if(!window.isSecureContext||!navigator.geolocation){toast(T("gpsHttps"));return}
+  $("#gpsbtn").setAttribute("aria-pressed","true");$("#gpsbtn span").textContent=T("gpsWait");toast(T("gpsWait"));
+  gpsStart(true);
 }
 
 /* ===== Coffeeshops ===== */
