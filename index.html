@@ -9,7 +9,7 @@
 <title>Paris – Amsterdam 2026</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Mono:wght@500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" onerror="this.href='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css'">
 <style>
 /* Layout: kompakter Kopf mit Tagesleiste, Karte, darunter der Tag als Bahnlinie mit Stationen. Jede Stadt hat ihre eigene Farbe. */
 :root{
@@ -165,7 +165,9 @@ main{flex:1;overflow-y:auto;padding:26px 16px 48px;-webkit-overflow-scrolling:to
 <main id="list"></main>
 <div id="toast" role="status"></div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>window.L||document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"><\/script>')</script>
+<script>window.L||document.write('<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"><\/script>')</script>
 <script>
 /* ===== Hier Links eintragen ===== */
 const CONFIG = {
@@ -338,8 +340,14 @@ function toast(msg){const t=$("#toast");t.textContent=msg;t.classList.add("on");
 /* ===== Karte ===== */
 const map=L.map("map",{zoomControl:false,attributionControl:true}).setView([48.8606,2.3376],13);
 const dark=matchMedia("(prefers-color-scheme:dark)").matches;
-L.tileLayer("https://{s}.basemaps.cartocdn.com/"+(dark?"dark_all":"rastertiles/voyager")+"/{z}/{x}/{y}{r}.png",
-  {maxZoom:19,subdomains:"abcd",attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> © <a href="https://carto.com/attributions">CARTO</a>'}).addTo(map);
+const OSM_ATTR='© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>';
+let tiles=L.tileLayer("https://{s}.basemaps.cartocdn.com/"+(dark?"dark_all":"rastertiles/voyager")+"/{z}/{x}/{y}{r}.png",
+  {maxZoom:19,subdomains:"abcd",attribution:OSM_ATTR+' © <a href="https://carto.com/attributions">CARTO</a>'}).addTo(map);
+let tileErr=0,tileOk=0;
+tiles.on("tileload",()=>tileOk++);
+tiles.on("tileerror",()=>{ if(++tileErr===3&&!tileOk){ map.removeLayer(tiles);   // Ersatzkarte, falls die erste blockiert wird
+  tiles=L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:OSM_ATTR}).addTo(map);} });
+window.addEventListener("load",()=>setTimeout(()=>map.invalidateSize(),300));
 const pinLayer=L.layerGroup().addTo(map), shopLayer=L.layerGroup().addTo(map);
 let meMarker=null, pins={};
 
