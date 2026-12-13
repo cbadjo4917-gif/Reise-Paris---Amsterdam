@@ -47,11 +47,11 @@ h1 i{font-style:normal;color:var(--acc)}
 .day b{display:block;font:700 19px/1.1 var(--display);color:#d9dbe6}
 .day span{font:500 10px var(--mono);text-transform:uppercase;letter-spacing:.06em}
 .day.today b::after{content:"";display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--acc);margin-left:3px;vertical-align:top}
-.day[aria-pressed=true]{background:var(--bg);color:var(--muted);border-bottom-color:var(--bg)}
-.day[aria-pressed=true] b{color:var(--ink)}
+.day[aria-pressed=true]{background:rgba(255,255,255,.1);color:#d9dbe6;border-bottom-color:var(--acc)}
+.day[aria-pressed=true] b{color:#fff}
 
 /* Karte */
-#mapwrap{position:relative;flex:none;height:36%;min-height:110px;background:var(--line)}
+#stage{position:relative;flex:1;min-height:0;overflow:hidden;background:var(--line)}
 #map{position:absolute;inset:0;z-index:0}
 .mapbtns{position:absolute;right:10px;top:10px;z-index:500;display:flex;flex-direction:column;gap:8px;align-items:flex-end}
 .mapbtn{background:var(--card);border:0;border-radius:999px;padding:9px 13px;font:600 12px var(--body);box-shadow:0 2px 10px rgba(0,0,0,.22);display:flex;align-items:center;gap:7px}
@@ -60,12 +60,14 @@ h1 i{font-style:normal;color:var(--acc)}
 .mapbtn[aria-pressed=true]{background:var(--head);color:#fff}
 #gpsbtn[aria-pressed=true] .dot{background:#4aa3ff;box-shadow:0 0 0 3px rgba(74,163,255,.35)}
 #shopbtn[aria-pressed=true] .dot{background:var(--green);box-shadow:0 0 0 3px rgba(76,201,140,.35)}
-#sizebtn{touch-action:none;cursor:ns-resize;position:absolute;left:50%;bottom:-15px;transform:translateX(-50%);z-index:600;width:72px;height:30px;border-radius:999px;border:1px solid var(--line);background:var(--card);box-shadow:0 2px 8px rgba(0,0,0,.18);display:grid;place-items:center;padding:0}
-#sizebtn::before{content:"";width:22px;height:4px;border-radius:2px;background:var(--muted)}
 .pin{width:28px;height:28px;border-radius:50% 50% 50% 4px;transform:rotate(-45deg);background:var(--head);border:2px solid #fff;box-shadow:0 3px 7px rgba(0,0,0,.4);display:grid;place-items:center}
 .pin span{transform:rotate(45deg);color:#fff;font:600 11px var(--mono)}
 .pin.f{background:var(--acc)} .pin.f span{color:var(--on-acc)}
 .pin.o{background:#8b90a6}
+.home{width:38px;height:38px;border-radius:12px;background:var(--acc);border:3px solid #fff;box-shadow:0 3px 10px rgba(0,0,0,.45);display:grid;place-items:center}
+.home svg{width:20px;height:20px;fill:var(--on-acc)}
+.num.h{background:var(--acc);color:var(--on-acc)}
+.stop.ishome{border-color:var(--acc)}
 .me{width:16px;height:16px;border-radius:50%;background:#2f8cff;border:3px solid #fff;box-shadow:0 0 0 6px rgba(47,140,255,.25)}
 .shop{width:18px;height:18px;border-radius:5px;background:#1f9d63;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.4);display:grid;place-items:center;color:#fff;font:700 10px var(--body)}
 .shop.star{background:#0d6b40;width:22px;height:22px;border-color:#f2a94a}
@@ -78,14 +80,52 @@ h1 i{font-style:normal;color:var(--acc)}
 .leaflet-popup-content a{display:inline-block;margin-top:6px;font-weight:600;color:#1a5fd0}
 
 /* Coffeeshop-Leiste */
-#shopbar{flex:none;display:none;align-items:center;gap:12px;background:var(--green);color:#fff;padding:12px 16px 8px;font-size:13px}
+#shopbar{position:absolute;left:10px;right:10px;top:10px;z-index:560;display:none;align-items:center;gap:12px;background:var(--green);color:#fff;padding:10px 14px;font-size:13px;border-radius:16px;box-shadow:0 4px 14px rgba(0,0,0,.3)}
+#shopbar.on ~ .mapbtns{top:96px}
 #shopbar.on{display:flex}
 #shopbar b{font:700 30px/1 var(--display)}
 #shopbar a{margin-left:auto;background:#fff;color:#0d6b40;border-radius:999px;padding:7px 13px;font-weight:600;text-decoration:none;flex:none}
 #shopbar small{display:block;opacity:.85;font-size:11px}
 
 /* Tagesansicht */
-main{flex:1;overflow-y:auto;padding:26px 16px 48px;-webkit-overflow-scrolling:touch}
+#plan{position:fixed;left:0;right:0;bottom:0;z-index:700;background:var(--bg);border-radius:22px 22px 0 0;box-shadow:0 -8px 30px rgba(0,0,0,.28);will-change:transform;transition:transform .32s cubic-bezier(.2,.8,.2,1),background .4s,border-radius .2s}
+#plan.top{border-radius:0;box-shadow:none}
+#plan.top .grab{top:env(safe-area-inset-top,0px)}
+#plan.top #list{top:calc(20px + env(safe-area-inset-top,0px))}
+#plan.drag{transition:none}
+.grab{position:absolute;left:0;right:0;top:0;height:24px;width:100%;border:0;background:none;padding:0;touch-action:none;cursor:grab;display:grid;place-items:center;z-index:2}
+.grab::before{content:"";width:42px;height:5px;border-radius:3px;background:var(--muted);opacity:.45}
+#list{position:absolute;left:0;right:0;top:20px;bottom:0;overflow-y:auto;padding:8px 16px 48px;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+#plan[data-s=peek] #list,#plan[data-s=hidden] #list{overflow:hidden}
+.cards{touch-action:pan-x}
+#reopen{touch-action:none;position:absolute;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:720;display:none;align-items:center;gap:8px;border:0;border-radius:999px;padding:11px 18px 11px 14px;background:var(--head);color:#fff;font:600 13px var(--body);box-shadow:0 6px 20px rgba(0,0,0,.35)}
+#reopen svg{width:20px;height:20px;fill:none;stroke:var(--acc);stroke-width:3;stroke-linecap:round;stroke-linejoin:round;animation:nudge 1.2s ease-in-out infinite}
+#reopen::before{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:0 0 0 0 var(--acc);animation:ring 1.8s ease-out infinite}
+#stage[data-s=hidden] #reopen{display:flex}
+#stage[data-s=hidden] ~ #toast{bottom:86px}
+@keyframes nudge{0%,100%{transform:translateY(2px)}50%{transform:translateY(-4px)}}
+@keyframes ring{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--acc) 70%,transparent)}100%{box-shadow:0 0 0 16px transparent}}
+.hero{touch-action:none;cursor:grab}
+.cards{position:absolute;left:0;right:0;z-index:650;display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 16px 6px;scrollbar-width:none;transition:opacity .25s,bottom .32s cubic-bezier(.2,.8,.2,1)}
+.cards.drag{transition:opacity .25s}
+.cards::-webkit-scrollbar{display:none}
+.cards.hide{opacity:0;pointer-events:none}
+.card{flex:0 0 min(74%,290px);min-width:0;height:128px;scroll-snap-align:center;border-radius:18px;position:relative;overflow:hidden;background:var(--head);color:#fff;border:0;padding:0;text-align:left;box-shadow:0 6px 18px rgba(0,0,0,.32)}
+.card img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.card::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 28%,rgba(0,0,0,.8))}
+.card .cn{position:absolute;left:10px;top:10px;z-index:1;min-width:24px;height:24px}
+.card .ct{position:absolute;left:12px;right:12px;bottom:10px;z-index:1}
+.card .ct small{display:block;font:500 10px var(--mono);letter-spacing:.06em;text-transform:uppercase;opacity:.85}
+.card .ct b{display:block;font:700 18px/1.15 var(--display);text-wrap:balance}
+.card.ev{background:linear-gradient(135deg,#3b1d5e,#b8325c 60%,#f2a94a)}
+body[data-c=ams] .card.ev{background:linear-gradient(135deg,#0e2a2b,#1f6f6a 55%,#f59350)}
+.card.act{box-shadow:0 0 0 3px var(--acc),0 6px 18px rgba(0,0,0,.32)}
+.pin{transition:transform .2s,box-shadow .2s}
+.pin.act{transform:rotate(-45deg) scale(1.3);box-shadow:0 0 0 4px var(--acc),0 3px 7px rgba(0,0,0,.4)}
+.evm{width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,#b8325c,#f2a94a);border:2px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.4);display:grid;place-items:center;color:#fff;font:700 14px var(--body);transition:transform .2s}
+.evm.act{transform:scale(1.35)}
+.num.e{background:linear-gradient(135deg,#b8325c,#f2a94a);color:#fff}
+.pill.e{background:color-mix(in srgb,#f2a94a 24%,transparent);color:var(--ink)}
 .hero{margin:0 0 20px;animation:rise .45s ease both}
 @keyframes rise{from{opacity:.0;transform:translateY(8px)}to{opacity:1;transform:none}}
 .kicker{font:500 11px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
@@ -139,6 +179,35 @@ main{flex:1;overflow-y:auto;padding:26px 16px 48px;-webkit-overflow-scrolling:to
 .links a,.links span{display:block;text-align:center;text-decoration:none;font-weight:600;font-size:13px;border-radius:14px;padding:14px 8px;background:var(--head);color:#f1f0ec}
 .links span{background:none;color:var(--muted);font-weight:400;border:1px dashed var(--muted)}
 .foot{color:var(--muted);font-size:11px;margin-top:14px}
+#passbtn{background:rgba(255,255,255,.08);border:0;color:#f1f0ec;border-radius:999px;padding:5px 11px;font:500 11px var(--mono);margin-left:auto;display:flex;align-items:center;gap:6px}
+#passbtn i{width:12px;height:12px;border-radius:50%;border:2px double var(--acc)}
+.wx{margin-top:12px;font:500 13px var(--mono);color:var(--ink)}
+.wx:empty{display:none}
+.acts button{border:0;font:600 12px var(--body);border-radius:999px;padding:6px 12px;background:color-mix(in srgb,var(--muted) 12%,transparent)}
+.acts button.on{background:var(--acc);color:var(--on-acc)}
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:940;display:none}
+.scrim.on{display:block}
+#sheet{position:fixed;left:0;right:0;bottom:0;z-index:950;background:var(--card);border-radius:24px 24px 0 0;box-shadow:0 -10px 40px rgba(0,0,0,.35);padding:16px 16px 24px;max-height:82%;overflow:auto;transform:translateY(105%);transition:transform .32s cubic-bezier(.2,.8,.2,1)}
+#sheet.on{transform:none}
+#sheet .x,#pass .x{position:absolute;right:12px;top:12px;width:34px;height:34px;border-radius:50%;border:0;background:color-mix(in srgb,var(--muted) 18%,transparent);font-size:20px;line-height:1;z-index:2}
+.simg{width:100%;height:170px;object-fit:cover;border-radius:16px;margin-bottom:12px;background:var(--line)}
+.simg[hidden]{display:none}
+.srow{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-right:40px}
+#sheet h3{font:700 26px/1.1 var(--display);margin:4px 0 0;letter-spacing:-.02em;text-wrap:balance}
+.sdesc{margin:10px 0 0;font-weight:500}
+.story{margin:8px 0 0;color:var(--muted);font-size:14px;line-height:1.5}
+.story:empty{display:none}
+.stamp{flex:none;width:86px;height:86px;border-radius:50%;border:4px double var(--acc);color:var(--acc);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:8px;font:500 9px/1.2 var(--mono);text-transform:uppercase;letter-spacing:.04em;transform:rotate(var(--r,-8deg));overflow:hidden}
+.stamp b{font:700 10px/1.15 var(--display);letter-spacing:0;overflow-wrap:anywhere}
+.stamp.off{border:1px dashed var(--muted);color:var(--muted);opacity:.55;transform:none}
+.stamp.pop{animation:stampin .5s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes stampin{from{transform:scale(2.4) rotate(12deg);opacity:0}to{transform:rotate(var(--r,-8deg));opacity:1}}
+#pass{position:fixed;inset:0;z-index:960;background:var(--bg);overflow:auto;padding:22px 16px 40px;display:none}
+#pass.on{display:block}
+#pass h2{font:700 40px/1 var(--display);letter-spacing:-.03em;margin:6px 0 2px}
+#pass h3{font:500 11px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:22px 0 10px}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(86px,1fr));gap:12px;justify-items:center}
+.pgrid button{background:none;border:0;padding:0}
 #toast{position:fixed;left:16px;right:16px;bottom:16px;z-index:900;background:var(--head);color:#fff;border-radius:14px;padding:12px 14px;font-size:13px;display:none;box-shadow:0 6px 20px rgba(0,0,0,.35)}
 #toast.on{display:block}
 </style>
@@ -146,23 +215,32 @@ main{flex:1;overflow-y:auto;padding:26px 16px 48px;-webkit-overflow-scrolling:to
 <body>
 <header>
   <div class="top">
-    <h1>Reise <i>·</i> 13.–19.12.2026</h1>
+    <h1>13.–19.12.2026</h1>
+    <button id="passbtn" aria-label="Reisepass"><i></i><span>0</span></button>
     <div class="lang" role="group" aria-label="Sprache">
       <button data-lang="de">DE</button><button data-lang="tr">TR</button><button data-lang="en">EN</button>
     </div>
   </div>
   <nav class="days" id="days" aria-label="Tage"></nav>
 </header>
-<div id="mapwrap">
+<div id="stage">
   <div id="map"></div>
+  <div id="shopbar" aria-live="polite"></div>
   <div class="mapbtns">
     <button class="mapbtn" id="gpsbtn" aria-pressed="false"><i class="dot"></i><span>GPS</span></button>
+    <button class="mapbtn" id="homebtn"><svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><path d="M12 3 2 12h3v9h5v-6h4v6h5v-9h3z"/></svg><span>Zuhause</span></button>
     <button class="mapbtn" id="shopbtn" aria-pressed="false" hidden><i class="dot"></i><span>Coffeeshops</span></button>
   </div>
-  <button id="sizebtn" aria-label="Kartenhöhe ziehen"></button>
+  <div class="cards" id="cards" aria-label="Orte"></div>
+  <button id="reopen" aria-label="Plan öffnen"><svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg><span>Plan</span></button>
+  <section id="plan" data-s="peek">
+    <button class="grab" aria-label="Plan auf- oder zuklappen"></button>
+    <main id="list"></main>
+  </section>
 </div>
-<div id="shopbar" aria-live="polite"></div>
-<main id="list"></main>
+<div class="scrim" id="scrim"></div>
+<div id="sheet" role="dialog" aria-modal="true"></div>
+<div id="pass" role="dialog" aria-modal="true"></div>
 <div id="toast" role="status"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -182,19 +260,19 @@ const UI = {
       far:"Kein Coffeeshop in der Nähe gefunden.",shopNote:"Zutritt ab 18, Ausweis mitnehmen.",split:"Splitwise öffnen",docs:"Tickets & Dokumente",soon:"Link folgt",
       approx:"Pins und Gehzeiten sind Näherungen. Kartendaten © OpenStreetMap.",
       gpsDenied:"Standort nicht freigegeben. Bitte in den Browser-Einstellungen für diese Seite erlauben.",gpsNone:"Standort gerade nicht verfügbar.",gpsHttps:"GPS funktioniert nur, wenn die Seite über https geöffnet ist.",
-      away:"entfernt",today:"heute",gpsWait:"Suche Standort …",gpsFound:"Standort gefunden",next:"Als Nächstes",inT:"in",dayN:"Tag"},
+      away:"entfernt",today:"heute",pass:"Reisepass",stamp:"Stempeln",stamped:"Gestempelt",arrived:"Angekommen",listen:"Vorlesen",stop:"Stopp",more:"Mehr auf Wikipedia",close:"Schließen",rain:"Regen",loading:"Lade Geschichte …",stampsOf:"Stempel",event:"Event",onNow:"Gerade los in der Stadt",info:"Infos",home:"Zuhause",homeSub:"Unterkunft",gpsWait:"Suche Standort …",gpsFound:"Standort gefunden",next:"Als Nächstes",inT:"in",dayN:"Tag"},
   tr:{gpsOn:"GPS açık",gpsOff:"GPS",route:"Yol tarifi",web:"Web sitesi",wiki:"Tarihçe",f:"rezerve",m:"Mutlaka gör",o:"isteğe bağlı",
       near:"En yakın coffeeshop",walk:"dk yürüyerek",needGps:"GPS'i açın; uygulama en yakın coffeeshop'u ve yürüme süresini gösterir.",
       far:"Yakında coffeeshop bulunamadı.",shopNote:"Giriş 18 yaş üstü, kimlik gerekli.",split:"Splitwise'ı aç",docs:"Biletler ve belgeler",soon:"Bağlantı eklenecek",
       approx:"İşaretler ve yürüme süreleri yaklaşık değerlerdir. Harita verileri © OpenStreetMap.",
       gpsDenied:"Konum izni verilmedi. Lütfen tarayıcı ayarlarından bu sayfa için izin verin.",gpsNone:"Konum şu anda alınamıyor.",gpsHttps:"GPS yalnızca sayfa https üzerinden açıldığında çalışır.",
-      away:"uzaklıkta",today:"bugün",gpsWait:"Konum aranıyor …",gpsFound:"Konum bulundu",next:"Sıradaki",inT:"",dayN:"Gün"},
+      away:"uzaklıkta",today:"bugün",pass:"Seyahat pasaportu",stamp:"Damgala",stamped:"Damgalandı",arrived:"Vardınız",listen:"Sesli dinle",stop:"Durdur",more:"Vikipedi'de devamı",close:"Kapat",rain:"Yağmur",loading:"Hikâye yükleniyor …",stampsOf:"damga",event:"Etkinlik",onNow:"Şehirde şu an neler var",info:"Bilgi",home:"Ev",homeSub:"Konaklama",gpsWait:"Konum aranıyor …",gpsFound:"Konum bulundu",next:"Sıradaki",inT:"",dayN:"Gün"},
   en:{gpsOn:"GPS on",gpsOff:"GPS",route:"Directions",web:"Website",wiki:"History",f:"booked",m:"Must-see",o:"optional",
       near:"Nearest coffeeshop",walk:"min walk",needGps:"Turn on GPS and the app shows the nearest coffeeshop and the walking time.",
       far:"No coffeeshop found nearby.",shopNote:"18+ only, bring ID.",split:"Open Splitwise",docs:"Tickets & documents",soon:"Link to follow",
       approx:"Pins and walking times are approximate. Map data © OpenStreetMap.",
       gpsDenied:"Location not allowed. Please allow it for this page in your browser settings.",gpsNone:"Location unavailable right now.",gpsHttps:"GPS only works when the page is opened over https.",
-      away:"away",today:"today",gpsWait:"Finding location …",gpsFound:"Location found",next:"Up next",inT:"in",dayN:"Day"}
+      away:"away",today:"today",pass:"Travel pass",stamp:"Stamp",stamped:"Stamped",arrived:"You have arrived",listen:"Read aloud",stop:"Stop",more:"More on Wikipedia",close:"Close",rain:"Rain",loading:"Loading the story …",stampsOf:"stamps",event:"Event",onNow:"On in town right now",info:"Info",home:"Home",homeSub:"Where we stay",gpsWait:"Finding location …",gpsFound:"Location found",next:"Up next",inT:"in",dayN:"Day"}
 };
 
 /* ===== Orte: id:[Name, Breite, Länge, Wikipedia-Suchbegriff, Website, [de,tr,en]] ===== */
@@ -231,7 +309,7 @@ const P = {
  romant:["Musée de la Vie Romantique",48.8811,2.3334,"Musée de la Vie romantique","https://museevieromantique.paris.fr/",["Kleines Museum mit romantischem Garten.","Romantik bahçeli küçük müze.","Small museum with a romantic garden."]],
  potager:["Le Potager de Charlotte",48.8789,2.3447,0,"https://www.lepotagerdecharlotte.fr",["12 Rue de la Tour d'Auvergne. Pflanzliche Küche. Kostenlos stornierbar bis 14.12., 14:45.","12 Rue de la Tour d'Auvergne. Bitkisel mutfak. 14.12. saat 14:45'e kadar ücretsiz iptal.","12 Rue de la Tour d'Auvergne. Plant-based cuisine. Free cancellation until 14 Dec, 14:45."]],
  notre:["Notre-Dame",48.8530,2.3499,"Notre-Dame de Paris","https://www.notredamedeparis.fr/",["Berühmte Kathedrale besichtigen.","Ünlü katedrali gezin.","Visit the famous cathedral."]],
- viviani:["Weihnachtsmarkt Notre-Dame",48.8522,2.3474,"Square René-Viviani",0,["Square René Viviani mit kleinen Ständen und französischen Leckereien.","Square René Viviani'de küçük tezgâhlar ve Fransız lezzetleri.","Square René Viviani with small stalls and French treats."]],
+ viviani:["Weihnachtsmarkt Notre-Dame",48.8522,2.3474,"Square René-Viviani",0,["Square René Viviani mit kleinen Ständen und französischen Leckereien. Geöffnet 26.11.–27.12.","Square René Viviani'de küçük tezgâhlar ve Fransız lezzetleri. 26.11.–27.12. arası açık.","Square René Viviani with small stalls and French treats. Open 26 Nov–27 Dec."]],
  jean23:["Square Jean XXIII",48.8527,2.3510,"Square Jean-XXIII",0,["Kleiner Garten hinter Notre-Dame.","Notre-Dame'ın arkasındaki küçük bahçe.","Small garden behind Notre-Dame."]],
  shakes:["Shakespeare and Company",48.8526,2.3471,"Shakespeare and Company (bookstore)","https://shakespeareandcompany.com/",["Berühmte englischsprachige Buchhandlung.","Ünlü İngilizce kitabevi.","Famous English-language bookshop."]],
  chapelle:["Sainte-Chapelle",48.8554,2.3450,"Sainte-Chapelle","https://www.sainte-chapelle.fr/",["Mittelalterliche Glasfenster. 15–20 Minuten vorher da sein, Kontrolle am Palais de Justice.","Ortaçağ vitrayları. 15–20 dakika önce orada olun, Palais de Justice girişinde kontrol var.","Medieval stained glass. Be there 15–20 minutes early, security check at the Palais de Justice."]],
@@ -308,6 +386,27 @@ const DAYS = [
   {h:["ICE 241","ICE 241","ICE 241"],t:"16:00",rows:[[["Amsterdam Centraal ab","Amsterdam Centraal kalkış","Amsterdam Centraal dep."],"16:00 · Gl. 5b"],[["Hamburg Hbf an","Hamburg Hbf varış","Hamburg Hbf arr."],"20:49 · Gl. 12"],[["Wagen","Vagon","Coach"],"23"],[["Plätze","Koltuklar","Seats"],"81 · 82 · 85 · 86"]],n:["Rechtzeitig am Bahnhof sein. Ausweis und BahnCard mitnehmen, das Ticket gilt nur für diesen Zug.","Gara zamanında gelin. Kimlik ve BahnCard yanınızda olsun; bilet yalnızca bu tren için geçerli.","Be at the station in good time. Bring ID and BahnCard; the ticket is valid for this train only."],items:[["centraal","f"]]}]}
 ];
 
+/* ===== Events: Weihnachtsmärkte & Co. (Stand 13.12.2026, Daten aus Veranstalter- und Stadtportalen) =====
+   Format wie Orte, dazu [6]=Stadt, [7]=Suchbegriff für die Route */
+const OFFI="https://www.offi.fr/a-travers-paris/marches-de-noel.html", IAMS="https://www.iamsterdam.com/en/whats-on/christmas-markets", ALF="https://amsterdamlightfestival.com/en/faq-general";
+Object.assign(P,{
+ ev_gde:["Marché de Noël alsacien",48.8762,2.3586,0,OFFI,["Elsässischer Weihnachtsmarkt direkt vor dem Gare de l'Est, eurem Ankunftsbahnhof. Eintritt frei.","Varış garınız Gare de l'Est'in hemen önünde Alsas usulü Noel pazarı. Giriş ücretsiz.","Alsatian Christmas market right outside Gare de l'Est, your arrival station. Free entry."],"par","Gare de l'Est, Paris"],
+ ev_ce:["Marché de Noël des Champs-Élysées",48.8667,2.3165,0,OFFI,["Nach zehn Jahren wieder da: Hütten in den Gärten zwischen Concorde und Rond-Point. Eintritt frei.","On yıl aradan sonra geri döndü: Concorde ile Rond-Point arasındaki bahçelerde ahşap kulübeler. Giriş ücretsiz.","Back after ten years: chalets in the gardens between Concorde and the Rond-Point. Free entry."],"par","Jardins des Champs-Élysées, Paris"],
+ ev_etoile:["Marché de Noël de l'Étoile",48.8750,2.2922,0,OFFI,["Rund 25 Hütten direkt am Arc de Triomphe. Eintritt frei.","Zafer Takı'nın hemen yanında yaklaşık 25 kulübe. Giriş ücretsiz.","Around 25 chalets right by the Arc de Triomphe. Free entry."],"par","2 Avenue de la Grande Armée, Paris"],
+ ev_stm:["Marché de Noël place Saint-Michel",48.8534,2.3439,0,OFFI,["Kleiner Markt am Place Saint-Michel, gegenüber der Île de la Cité. Eintritt frei.","Île de la Cité'nin karşısında, Place Saint-Michel'de küçük bir pazar. Giriş ücretsiz.","Small market on Place Saint-Michel, across from the Île de la Cité. Free entry."],"par","Place Saint-Michel, Paris"],
+ ev_eiffel:["Marché de Noël Tour Eiffel",48.8592,2.2930,0,OFFI,["Weihnachtsmarkt am Quai Jacques Chirac unter dem Eiffelturm. Enddatum nicht bekannt.","Eyfel Kulesi'nin altında, Quai Jacques Chirac'ta Noel pazarı. Bitiş tarihi bilinmiyor.","Christmas market on Quai Jacques Chirac below the Eiffel Tower. End date not known."],"par","Quai Jacques Chirac, Paris"],
+ ev_gp:["Patinoire du Grand Palais",48.8661,2.3125,0,0,["Große Eisbahn unter der Glaskuppel. Kostenpflichtig.","Cam kubbenin altında büyük buz pisti. Ücretli.","Huge ice rink under the glass roof. Paid entry."],"par","Grand Palais, Paris"],
+ ev_gl:["Patinoire Galeries Lafayette",48.8737,2.3322,0,0,["Eisbahn im Kaufhaus Galeries Lafayette Haussmann. Kostenpflichtig.","Galeries Lafayette Haussmann mağazasında buz pisti. Ücretli.","Ice rink at the Galeries Lafayette Haussmann department store. Paid."],"par","Galeries Lafayette Haussmann, Paris"],
+ ev_cv:["Christmas Village Museumplein",52.3575,4.8815,0,IAMS,["Größter Weihnachtsmarkt der Stadt, mit Eisbahn. Täglich 12–21 Uhr, Eintritt frei.","Şehrin en büyük Noel pazarı, buz pistiyle birlikte. Her gün 12–21, giriş ücretsiz.","The city's main Christmas market, with an ice rink. Daily 12–21, free entry."],"ams","Museumplein, Amsterdam"],
+ ev_alf:["Amsterdam Light Festival",0,0,0,ALF,["Lichtkunst entlang der Grachten, täglich 16:30–23 Uhr. Zu Fuß auf einer 6,4 km langen Route oder per Boot.","Kanallar boyunca ışık sanatı, her gün 16:30–23. 6,4 km'lik yürüyüş rotasında ya da tekneyle.","Light art along the canals, daily 16:30–23. On foot along a 6.4 km route or by boat."],"ams",""],
+ ev_rai:["Winter Paradise (RAI)",52.3410,4.8890,0,IAMS,["Große Winterhalle mit Schnee und Eis. Quellen nennen unterschiedliche Daten und Preise, vorher prüfen.","Kar ve buzla dolu büyük kış salonu. Kaynaklar farklı tarih ve fiyatlar veriyor, önceden kontrol edin.","Big indoor winter park with snow and ice. Sources differ on dates and prices, check first."],"ams","RAI Amsterdam"]
+});
+const EVD=[["ev_gde","par","2026-12-02","2026-12-18"],["ev_ce","par","2026-11-22","2027-01-04"],["ev_etoile","par","2026-11-20","2026-12-23"],
+ ["ev_stm","par","2026-12-04","2027-01-04"],["ev_eiffel","par","2026-12-05",""],["ev_gp","par","2026-12-12","2027-01-06"],["ev_gl","par","2026-11-24","2027-01-03"],
+ ["ev_cv","ams","2026-12-03","2026-12-27"],["ev_alf","ams","2026-11-26","2027-01-17"],["ev_rai","ams","2026-12-17","2027-01-02"]].map(e=>({id:e[0],c:e[1],from:e[2],to:e[3]}));
+function fmtRange(a,b){const f=s=>{const x=s.split("-");return +x[2]+"."+(+x[1])+"."};
+  if(!b) return lang==="tr"?f(a)+"'den itibaren":(lang==="en"?"from ":"ab ")+f(a); return f(a)+"–"+f(b)}
+
 /* ===== Coffeeshops: feste Liste (ungefähre Lage), wird live aus OpenStreetMap ergänzt ===== */
 let SHOPS = [
  ["Terps Army 2 · Zieseniskade 22",52.3619,4.8866,1],["Resin · Hekelveld 7 (Centraal)",52.3775,4.8950,1],
@@ -317,6 +416,7 @@ let SHOPS = [
  ["The Plug",52.3745,4.8915],["Katsu",52.3552,4.8925],["La Tertulia",52.3697,4.8826]
 ].map(s=>({n:s[0],ll:[s[1],s[2]],star:!!s[3]}));
 
+const HOME={par:"chevert",ams:"westcord"};   // Unterkunft je Stadt, immer eingezeichnet
 /* ===== Zustand ===== */
 const $=s=>document.querySelector(s);
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
@@ -338,13 +438,15 @@ const wikiUrl=(term)=>"https://"+lang+".wikipedia.org/w/index.php?search="+encod
 function toast(msg){const t=$("#toast");t.textContent=msg;t.classList.add("on");clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove("on"),6000)}
 
 /* ===== Karte ===== */
-const map=L.map("map",{zoomControl:false,attributionControl:true}).setView([48.8606,2.3376],13);
+const map=L.map("map",{zoomControl:false,attributionControl:false}).setView([48.8606,2.3376],13);
 const dark=matchMedia("(prefers-color-scheme:dark)").matches;
+L.control.attribution({position:"topleft"}).addTo(map);
 const OSM_ATTR='© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>';
 L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:OSM_ATTR}).addTo(map);
 window.addEventListener("load",()=>setTimeout(()=>map.invalidateSize(),300));
 const pinLayer=L.layerGroup().addTo(map), shopLayer=L.layerGroup().addTo(map);
-let meMarker=null, pins={};
+let meMarker=null, pins={}, homeMarker=null;
+const HOUSE='<svg viewBox="0 0 24 24"><path d="M12 3 2 12h3v9h5v-6h4v6h5v-9h3z"/></svg>';
 
 function popup(name,q,extra){return "<b>"+esc(name)+"</b>"+(extra?"<br>"+esc(extra):"")+'<br><a href="'+mapsUrl(q)+'" target="_blank" rel="noopener">'+T("route")+" →</a>"}
 
@@ -364,11 +466,16 @@ function render(){
       new Intl.DateTimeFormat(lang,{weekday:"short"}).format(dt).replace(".","")+"</span><b>"+dt.getDate()+"</b></button>"}).join("");
   const day=DAYS[cur], city=cityName(day.c), stage=cur<3?0:cur<6?1:2;
   document.body.dataset.c=day.c;
-  pinLayer.clearLayers(); pins={}; let n=0, bounds=[];
+  pinLayer.clearLayers(); pins={}; evMarkers={}; let n=0, bounds=[]; const cardList=[], evCards=[];
+  const hid=HOME[day.c], hp=P[hid], hq=hp[0].replace(/\s*\(.*\)/,"")+", "+city;
+  homeMarker=L.marker([hp[1],hp[2]],{icon:L.divIcon({className:"",html:'<div class="home">'+HOUSE+"</div>",iconSize:[38,38],iconAnchor:[19,19],popupAnchor:[0,-18]}),zIndexOffset:800})
+    .bindPopup(()=>popup(T("home")+" · "+hp[0],hq,pos?fmtDist(meters(pos,[hp[1],hp[2]]))+" · "+walkMin(meters(pos,[hp[1],hp[2]]))+" "+T("walk"):T("homeSub"))).addTo(pinLayer);
+  pins[hid]=homeMarker; homeMarker.num="⌂"; bounds.push([hp[1],hp[2]]);
+  $("#homebtn span").textContent=T("home");
   let html='<div class="hero"><div class="kicker">'+T("dayN")+" "+(cur+1)+"/"+DAYS.length+" · "+
     new Intl.DateTimeFormat(lang,{weekday:"long",day:"numeric",month:"long"}).format(new Date(day.d+"T12:00:00"))+"</div>"+
     '<div class="city">'+city+"</div><h2>"+esc(L3(day.h))+"</h2>"+
-    '<div class="rl">'+["Paris","Amsterdam","Hamburg"].map((s,i)=>(i?'<i class="'+(i<=stage&&(cur===3||cur===6||i<stage)?"full":"")+'"></i>':"")+'<span class="st'+(i<=stage?" on":"")+'">'+s+"</span>").join("")+"</div></div>"+nextUp(day);
+    '<div class="rl">'+["Paris","Amsterdam","Hamburg"].map((s,i)=>(i?'<i class="'+(i<=stage&&(cur===3||cur===6||i<stage)?"full":"")+'"></i>':"")+'<span class="st'+(i<=stage?" on":"")+'">'+s+"</span>").join("")+'</div><div class="wx" id="wx"></div></div>'+nextUp(day);
   day.b.forEach(b=>{
     html+='<section class="block'+(b.t?" timed":"")+'"><div class="bh">'+(b.t?"<time>"+b.t+"</time>":"")+"<h3>"+esc(L3(b.h))+"</h3></div>";
     if(b.rows) html+='<div class="rows">'+b.rows.map(r=>"<div><span>"+esc(L3(r[0]))+"</span><b>"+esc(r[1])+"</b></div>").join("")+"</div>";
@@ -377,26 +484,38 @@ function render(){
       b.items.forEach(([id,tag])=>{const p=P[id], has=!!p[1], q=p[0].replace(/\s*\(.*\)/,"")+", "+city; let num="·";
         if(has){ if(!pins[id]){n++;num=n;if((p[1]>50)===(day.c==="ams"))bounds.push([p[1],p[2]]);
             pins[id]=L.marker([p[1],p[2]],{icon:L.divIcon({className:"",html:'<div class="pin '+tag+'"><span>'+n+"</span></div>",iconSize:[28,28],iconAnchor:[5,28],popupAnchor:[9,-26]})})
-              .bindPopup(popup(p[0],q)).on("click",()=>focusCard(id)).addTo(pinLayer); pins[id].num=n;
+              .on("click",()=>pickCard(id)).addTo(pinLayer); pins[id].num=n; cardList.push({k:id,t:b.t,tag});
           } else num=pins[id].num; }
-        html+='<article class="stop" id="s-'+id+'"><div><h4><button class="num '+(has?tag:"x")+'" data-id="'+id+'" aria-label="'+esc(p[0])+'">'+num+"</button>"+esc(p[0])+
+        html+='<article class="stop'+(id===hid?" ishome":"")+'" id="s-'+id+'"><div><h4><button class="num '+(id===hid?"h":has?tag:"x")+'" data-id="'+id+'" aria-label="'+esc(p[0])+'">'+num+"</button>"+esc(p[0])+
           (tag?' <span class="pill '+tag+'">'+T(tag)+"</span>":"")+"</h4><p>"+esc(L3(p[5]))+"</p>"+(has?'<span class="dist" data-ll="'+p[1]+","+p[2]+'"></span>':"")+"</div>"+
           (p[3]?'<img class="th" alt="" hidden data-w="'+esc(p[3])+'">':"")+
           '<div class="acts"><a class="go" href="'+mapsUrl(q)+'" target="_blank" rel="noopener">'+T("route")+" ↗</a>"+
           (p[4]?'<a href="'+p[4]+'" target="_blank" rel="noopener">'+T("web")+"</a>":"")+
-          (p[3]?'<a href="'+wikiUrl(p[3])+'" target="_blank" rel="noopener">'+T("wiki")+"</a>":"")+"</div></article>"; });
+          (p[3]?'<button data-open="'+id+'">'+T("wiki")+"</button>":"")+(stampIds.includes(id)?'<button data-stamp="'+id+'"></button>':"")+"</div></article>"; });
       html+="</div>"; }
     html+="</section>";
   });
+  const evs=EVD.filter(e=>e.c===day.c&&e.from<=day.d&&(!e.to||day.d<=e.to));
+  if(evs.length){ html+='<section class="block"><div class="bh"><h3>'+T("onNow")+'</h3></div><div class="stops">';
+    evs.forEach(e=>{const p=P[e.id], has=!!p[1], q=p[7]||(p[0]+", "+city), rg=fmtRange(e.from,e.to);
+      if(has) evMarkers[e.id]=L.marker([p[1],p[2]],{icon:L.divIcon({className:"",html:'<div class="evm">✦</div>',iconSize:[30,30],iconAnchor:[15,15]}),zIndexOffset:600}).on("click",()=>pickCard(e.id)).addTo(pinLayer);
+      evCards.push({k:e.id,rg});
+      html+='<article class="stop" id="s-'+e.id+'"><div><h4><span class="num e">✦</span>'+esc(p[0])+' <span class="pill e">'+rg+'</span></h4><p>'+esc(L3(p[5]))+'</p>'+(has?'<span class="dist" data-ll="'+p[1]+","+p[2]+'"></span>':"")+'</div><div class="acts">'+
+        (has?'<a class="go" href="'+mapsUrl(q)+'" target="_blank" rel="noopener">'+T("route")+' ↗</a>':"")+(p[4]?'<a href="'+p[4]+'" target="_blank" rel="noopener">'+T("info")+'</a>':"")+'</div></article>'});
+    html+='</div></section>'; }
   html+='<div class="links">'+(CONFIG.splitwise?'<a href="'+CONFIG.splitwise+'" target="_blank" rel="noopener">'+T("split")+" ↗</a>":"<span>Splitwise · "+T("soon")+"</span>")+
         (CONFIG.documents?'<a href="'+CONFIG.documents+'" target="_blank" rel="noopener">'+T("docs")+" ↗</a>":"<span>"+T("docs")+" · "+T("soon")+"</span>")+"</div>"+
         '<p class="foot">'+T("approx")+"</p>";
   $("#list").innerHTML=html; $("#list").scrollTop=0;
-  if(bounds.length) map.fitBounds(bounds,{padding:[34,34],maxZoom:16});
+  $("#cards").innerHTML=cardList.map(c=>{const p=P[c.k];return '<button class="card" data-k="'+c.k+'">'+(p[3]?'<img class="ci" alt="" hidden data-w="'+esc(p[3])+'">':"")+
+      '<span class="num '+(c.tag||"")+' cn">'+pins[c.k].num+'</span><span class="ct"><small>'+(c.t?c.t+" · ":"")+(c.tag?T(c.tag):city)+'</small><b>'+esc(p[0])+'</b></span></button>'}).join("")+
+    evCards.map(c=>'<button class="card ev" data-k="'+c.k+'"><span class="num e cn">✦</span><span class="ct"><small>'+T("event")+" · "+c.rg+'</small><b>'+esc(P[c.k][0])+'</b></span></button>').join("");
+  ignoreScroll=Date.now()+700; $("#cards").scrollLeft=0; activeK=null; setSheet(planVis);
+  if(bounds.length) map.fitBounds(bounds,{paddingTopLeft:[30,30],paddingBottomRight:[30,coverPx()+20],maxZoom:16});
   $("#gpsbtn span").textContent=watchId!==null?(pos?T("gpsOn"):T("gpsWait")):T("gpsOff");
   $("#shopbtn").hidden=day.c!=="ams";
   if(day.c!=="ams"&&shopsOn){shopsOn=false;$("#shopbtn").setAttribute("aria-pressed","false")}
-  updateDistances(); updateShops(); loadThumbs();
+  updateDistances(); updateShops(); loadThumbs(); updateStampUI(); paintWeather();
 }
 /* Fotos: kleines Vorschaubild aus Wikipedia, nur wenn es eines gibt */
 const thumbCache={};
@@ -406,9 +525,24 @@ function thumbFor(term){
   const tryWiki=(w)=>fetch("https://"+w+".wikipedia.org/api/rest_v1/page/summary/"+encodeURIComponent(term.replace(/ /g,"_"))).then(r=>r.ok?r.json():Promise.reject()).then(j=>j.thumbnail?j.thumbnail.source:Promise.reject());
   return thumbCache[term]=tryWiki("en").catch(()=>tryWiki("fr")).catch(()=>tryWiki("nl")).catch(()=>"").then(u=>{store.set("th:"+term,u);return u});
 }
-function loadThumbs(){document.querySelectorAll(".th").forEach(img=>thumbFor(img.dataset.w).then(u=>{if(u){img.src=u;img.hidden=false}}).catch(()=>{}))}
-function focusCard(id){document.querySelectorAll(".stop.hl").forEach(e=>e.classList.remove("hl"));
-  const el=document.getElementById("s-"+id); if(el){el.classList.add("hl");el.scrollIntoView({behavior:"smooth",block:"center"})}}
+function loadThumbs(){document.querySelectorAll(".th,.ci").forEach(img=>thumbFor(img.dataset.w).then(u=>{if(u){img.src=u;img.hidden=false}}).catch(()=>{}))}
+/* ===== Plan-Blatt über der Karte und Fotokarten ===== */
+let planVis=220, snap=store.get("snap")||"peek", activeK=null, ignoreScroll=0, evMarkers={};
+function stageH(){return $("#stage").clientHeight}
+function winH(){return window.innerHeight||document.documentElement.clientHeight}
+function snapPx(s){const H=stageH();if(s==="free"){const r=+store.get("planR");return r>0?Math.round(r*winH()):Math.round(H*.56)}
+  return s==="hidden"?0:s==="full"?winH():s==="mid"?Math.round(H*.56):Math.min(250,Math.round(H*.42))}
+function setSheet(v){const H=stageH(), W=winH(), plan=$("#plan"), cards=$("#cards"); v=Math.max(0,Math.min(W,v)); planVis=v;
+  plan.style.height=W+"px"; plan.style.transform="translateY("+(W-v)+"px)"; plan.classList.toggle("top",v>W-28);
+  cards.style.bottom=(v+8)+"px"; cards.classList.toggle("hide",v>H*.48||v<70||!cards.children.length)}
+function setSnap(s){snap=s;store.set("snap",s);$("#plan").dataset.s=s;$("#stage").dataset.s=s;setSheet(snapPx(s))}
+function coverPx(){const c=$("#cards");return planVis+(c.classList.contains("hide")?0:c.offsetHeight+8)}
+function flyTo(ll,z){z=Math.max(map.getZoom(),z||15);const pt=map.project(ll,z).add([0,coverPx()/2]);map.flyTo(map.unproject(pt,z),z,{duration:.55})}
+function activate(k,fly){activeK=k;document.querySelectorAll(".card").forEach(el=>el.classList.toggle("act",el.dataset.k===k));
+  document.querySelectorAll(".pin.act,.evm.act").forEach(e=>e.classList.remove("act"));
+  const m=pins[k]||evMarkers[k]; if(m){const el=m.getElement();if(el&&el.firstChild)el.firstChild.classList.add("act");if(fly)flyTo(m.getLatLng(),15)}}
+function pickCard(k){ if(snap!=="peek") setSnap("peek"); const el=document.querySelector('.card[data-k="'+k+'"]');
+  ignoreScroll=Date.now()+900; if(el) el.scrollIntoView({behavior:"smooth",inline:"center",block:"nearest"}); activate(k,true)}
 function updateDistances(){document.querySelectorAll(".dist").forEach(el=>{
   if(!pos){el.textContent="";return} const m=meters(pos,el.dataset.ll.split(",").map(Number));
   el.textContent=m<30000?fmtDist(m)+" · "+walkMin(m)+" "+T("walk"):""})}
@@ -420,23 +554,23 @@ function gpsStop(){navigator.geolocation.clearWatch(watchId);watchId=null;pos=nu
   $("#gpsbtn").setAttribute("aria-pressed","false");$("#gpsbtn span").textContent=T("gpsOff");updateDistances();updateShops()}
 function gpsStart(precise){
   let first=!pos;
-  watchId=navigator.geolocation.watchPosition(p=>{pos=[p.coords.latitude,p.coords.longitude];
+  watchId=navigator.geolocation.watchPosition(p=>{pos=[p.coords.latitude,p.coords.longitude];lastAcc=p.coords.accuracy||9999;
       const icon=L.divIcon({className:"",html:'<div class="me"></div>',iconSize:[16,16],iconAnchor:[8,8]});
       if(!meMarker) meMarker=L.marker(pos,{icon,zIndexOffset:1000}).addTo(map); else meMarker.setLatLng(pos);
       const r=Math.min(p.coords.accuracy||0,2000);
       if(!accCircle) accCircle=L.circle(pos,{radius:r,color:"#2f8cff",weight:1,fillOpacity:.12,interactive:false}).addTo(map); else accCircle.setLatLng(pos).setRadius(r);
       $("#gpsbtn span").textContent=T("gpsOn");
-      if(first){first=false;map.setView(pos,Math.max(map.getZoom(),15));toast(T("gpsFound")+" (±"+Math.round(p.coords.accuracy)+" m)")}
-      updateDistances();updateShops()},
+      if(first){first=false;const hp=P[HOME[DAYS[cur].c]];if(meters(pos,[hp[1],hp[2]])<40000)flyTo(pos,15);toast(T("gpsFound")+" (±"+Math.round(p.coords.accuracy)+" m)")}
+      updateDistances();updateShops();checkArrival()},
     e=>{ if(e.code===1){toast(T("gpsDenied"));gpsStop();return}
       if(precise&&!pos){navigator.geolocation.clearWatch(watchId);gpsStart(false);return}   // ohne Satellit über Netz versuchen
       if(!pos) toast(T("gpsNone")) },
     {enableHighAccuracy:precise,maximumAge:precise?5000:60000,timeout:precise?12000:30000});
 }
-function gpsToggle(){
-  if(watchId!==null){ if(pos&&map.distance(map.getCenter(),pos)>150){map.setView(pos,Math.max(map.getZoom(),15));return} gpsStop();return }
+function gpsToggle(){   // GPS läuft dauerhaft; der Knopf zentriert auf den eigenen Standort
   if(!window.isSecureContext||!navigator.geolocation){toast(T("gpsHttps"));return}
-  $("#gpsbtn").setAttribute("aria-pressed","true");$("#gpsbtn span").textContent=T("gpsWait");toast(T("gpsWait"));
+  if(watchId!==null){ if(pos) flyTo(pos,15); else toast(T("gpsWait")); return }
+  $("#gpsbtn").setAttribute("aria-pressed","true");$("#gpsbtn span").textContent=T("gpsWait");
   gpsStart(true);
 }
 
@@ -464,23 +598,131 @@ function updateShops(){
     '<a href="'+mapsUrl(best.s.n.split(" · ")[0]+" coffeeshop, Amsterdam")+'" target="_blank" rel="noopener">'+T("route")+"</a>";
 }
 
+/* ===== Stempelpass, Ankunftskarte, Audioguide, Wetter ===== */
+let visited={}; try{visited=JSON.parse(store.get("visited")||"{}")||{}}catch(e){}
+const stampIds=Object.keys(P).filter(id=>P[id][1]&&!id.startsWith("ev_")&&!Object.values(HOME).includes(id));
+const speech="speechSynthesis" in window;
+let sheetId=null, lastAcc=9999, speaking=false;
+function stampHtml(id,pop){const v=visited[id], r=(id.split("").reduce((a,c)=>a+c.charCodeAt(0),0)%17)-8;
+  return '<div class="stamp'+(v?"":" off")+(pop?" pop":"")+'" style="--r:'+r+'deg"><b>'+esc(P[id][0].replace(/\s*\(.*\)/,""))+"</b>"+(v?"<span>"+new Date(v).toLocaleDateString(lang,{day:"2-digit",month:"2-digit"})+"</span>":"")+"</div>"}
+function setStamp(id,on){ if(on) visited[id]=Date.now(); else delete visited[id]; store.set("visited",JSON.stringify(visited)); updateStampUI() }
+function updateStampUI(){
+  $("#passbtn span").textContent=stampIds.filter(i=>visited[i]).length+"/"+stampIds.length;
+  document.querySelectorAll("[data-stamp]").forEach(b=>{const v=!!visited[b.dataset.stamp];b.classList.toggle("on",v);b.textContent=v?"✓ "+T("stamped"):T("stamp")});
+}
+const storyCache={};
+function storyFor(id){const term=P[id][3], k=lang+":"+id; if(storyCache[k]) return storyCache[k];
+  if(!term) return storyCache[k]=Promise.resolve("");
+  return storyCache[k]=fetch("https://"+lang+".wikipedia.org/w/api.php?action=query&generator=search&gsrsearch="+encodeURIComponent(term)+"&gsrlimit=1&prop=extracts&exintro=1&explaintext=1&exsentences=5&format=json&origin=*")
+    .then(r=>r.json()).then(j=>{const pg=j.query&&Object.values(j.query.pages)[0];return (pg&&pg.extract)||""}).catch(()=>"");}
+function stopSay(){ if(speech) speechSynthesis.cancel(); speaking=false; const b=$("#say"); if(b) b.textContent="▶ "+T("listen") }
+function openSheet(id,arrived){
+  stopSay(); sheetId=id; const p=P[id], cityOf=p[6]?cityName(p[6]):p[1]>50?"Amsterdam":"Paris", q=p[7]||(p[0].replace(/\s*\(.*\)/,"")+", "+cityOf), can=stampIds.includes(id);
+  $("#sheet").innerHTML='<button class="x" data-close aria-label="'+T("close")+'">×</button><img class="simg" alt="" hidden>'+
+    '<div class="srow"><div><div class="kicker">'+(arrived?T("arrived"):cityOf)+"</div><h3>"+esc(p[0])+"</h3></div>"+(can?stampHtml(id,arrived):"")+"</div>"+
+    '<p class="sdesc">'+esc(L3(p[5]))+'</p><p class="story" id="story">'+(p[3]?T("loading"):"")+"</p>"+
+    '<div class="acts">'+(speech?'<button id="say">▶ '+T("listen")+"</button>":"")+(can?'<button data-stamp="'+id+'"></button>':"")+
+    '<a class="go" href="'+mapsUrl(q)+'" target="_blank" rel="noopener">'+T("route")+" ↗</a>"+(p[4]?'<a href="'+p[4]+'" target="_blank" rel="noopener">'+T("web")+"</a>":"")+(p[3]?'<a href="'+wikiUrl(p[3])+'" target="_blank" rel="noopener">'+T("more")+"</a>":"")+"</div>";
+  updateStampUI();
+  if(p[3]){ thumbFor(p[3]).then(u=>{const im=$("#sheet .simg"); if(u&&im&&sheetId===id){im.src=u;im.hidden=false}}).catch(()=>{});
+    storyFor(id).then(t=>{const s=$("#story"); if(s&&sheetId===id) s.textContent=t}); }
+  $("#sheet").classList.add("on"); $("#scrim").classList.add("on");
+}
+function closeSheet(){stopSay();sheetId=null;$("#sheet").classList.remove("on");$("#scrim").classList.remove("on")}
+function openPass(){
+  const grp=c=>stampIds.filter(id=>(P[id][1]>50)===(c==="ams")).map(id=>'<button data-open="'+id+'">'+stampHtml(id)+"</button>").join("");
+  $("#pass").innerHTML='<button class="x" data-close aria-label="'+T("close")+'">×</button><div class="kicker">'+stampIds.filter(i=>visited[i]).length+"/"+stampIds.length+" "+T("stampsOf")+"</div><h2>"+T("pass")+"</h2>"+
+    '<h3>Paris</h3><div class="pgrid">'+grp("par")+'</div><h3>Amsterdam</h3><div class="pgrid">'+grp("ams")+"</div>";
+  $("#pass").classList.add("on");
+}
+function checkArrival(){
+  if(!pos||lastAcc>100||$("#sheet").classList.contains("on")||$("#pass").classList.contains("on")) return;
+  let best=null; stampIds.forEach(id=>{ if(visited[id]) return; const m=meters(pos,[P[id][1],P[id][2]]); if(m<90&&(!best||m<best.m)) best={id,m} });
+  if(best){ setStamp(best.id,true); if(navigator.vibrate) navigator.vibrate([80,60,160]); openSheet(best.id,true) }
+}
+$("#sheet").addEventListener("click",e=>{
+  if(e.target.closest("[data-close]")){closeSheet();return}
+  const st=e.target.closest("[data-stamp]"); if(st){const id=st.dataset.stamp, on=!visited[id]; setStamp(id,on); const old=$("#sheet .stamp"); if(old) old.outerHTML=stampHtml(id,on); return}
+  if(e.target.closest("#say")){ if(speaking){stopSay();return}
+    const p=P[sheetId], txt=p[0]+". "+(($("#story")&&$("#story").textContent!==T("loading")&&$("#story").textContent)||L3(p[5]));
+    const u=new SpeechSynthesisUtterance(txt); u.lang={de:"de-DE",tr:"tr-TR",en:"en-GB"}[lang]; u.onend=u.onerror=()=>stopSay();
+    speechSynthesis.cancel(); speechSynthesis.speak(u); speaking=true; $("#say").textContent="■ "+T("stop") }
+});
+$("#scrim").addEventListener("click",closeSheet);
+$("#passbtn").addEventListener("click",openPass);
+$("#pass").addEventListener("click",e=>{ if(e.target.closest("[data-close]")){$("#pass").classList.remove("on");return}
+  const b=e.target.closest("[data-open]"); if(b){$("#pass").classList.remove("on");openSheet(b.dataset.open)} });
+
+const WXLL={par:[48.8566,2.3522],ams:[52.3731,4.8932]}; const wx={};
+function wxText(day){const d=wx[day.c]; if(!d||!d.time) return ""; const i=d.time.indexOf(day.d); if(i<0||d.temperature_2m_max[i]==null) return "";
+  const c=d.weather_code[i], ic=c===0?"☀️":c<3?"⛅":c===3?"☁️":c<50?"🌫️":c<70?"🌧️":c<80?"❄️":c<83?"🌦️":c<87?"🌨️":"⛈️", pp=d.precipitation_probability_max&&d.precipitation_probability_max[i];
+  return ic+"  "+Math.round(d.temperature_2m_min[i])+"° / "+Math.round(d.temperature_2m_max[i])+"°"+(pp!=null?"  ·  "+T("rain")+" "+pp+" %":"")}
+function paintWeather(){const el=$("#wx"); if(el) el.textContent=wxText(DAYS[cur])}
+function loadWeather(){["par","ams"].forEach(c=>{const k="wx2:"+c; let s=null; try{s=JSON.parse(store.get(k))}catch(e){}
+  if(s&&Date.now()-s.t<3*3600e3){wx[c]=s.d;paintWeather();return}
+  fetch("https://api.open-meteo.com/v1/forecast?latitude="+WXLL[c][0]+"&longitude="+WXLL[c][1]+"&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto&start_date="+DAYS[0].d+"&end_date="+DAYS[DAYS.length-1].d)
+    .then(r=>r.json()).then(j=>{ if(!j.daily) return; wx[c]=j.daily; store.set(k,JSON.stringify({t:Date.now(),d:j.daily})); paintWeather() }).catch(()=>{}) })}
+
 /* ===== Bedienung ===== */
 $("#days").addEventListener("click",e=>{const b=e.target.closest(".day");if(b){cur=+b.dataset.i;render()}});
 document.querySelector(".lang").addEventListener("click",e=>{const b=e.target.closest("button");if(b){lang=b.dataset.lang;store.set("lang",lang);render()}});
-$("#list").addEventListener("click",e=>{const b=e.target.closest(".num");if(b&&pins[b.dataset.id]){const m=pins[b.dataset.id];map.setView(m.getLatLng(),Math.max(map.getZoom(),16));m.openPopup();focusCard(b.dataset.id)}});
+$("#list").addEventListener("click",e=>{const o=e.target.closest("[data-open]");if(o){openSheet(o.dataset.open);return}
+  const s=e.target.closest("[data-stamp]");if(s){setStamp(s.dataset.stamp,!visited[s.dataset.stamp]);return}
+  const im=e.target.closest(".th");if(im){openSheet(im.closest(".stop").id.slice(2));return}
+  const b=e.target.closest(".num");if(b&&pins[b.dataset.id])pickCard(b.dataset.id)});
 $("#gpsbtn").addEventListener("click",gpsToggle);
-(function(){const w=$("#mapwrap"),btn=$("#sizebtn");let startY=0,startH=0,drag=false;
-  const clamp=v=>Math.max(110,Math.min(window.innerHeight-190,v));
-  const saved=+store.get("mapH"); if(saved){w.style.height=clamp(saved)+"px";setTimeout(()=>map.invalidateSize(),50)}
-  btn.addEventListener("pointerdown",e=>{drag=true;startY=e.clientY;startH=w.offsetHeight;btn.setPointerCapture(e.pointerId);e.preventDefault()});
-  btn.addEventListener("pointermove",e=>{if(!drag)return;w.style.height=clamp(startH+e.clientY-startY)+"px";map.invalidateSize({pan:false})});
-  const end=()=>{if(!drag)return;drag=false;store.set("mapH",w.offsetHeight);map.invalidateSize()};
-  btn.addEventListener("pointerup",end);btn.addEventListener("pointercancel",end);
-  btn.addEventListener("keydown",e=>{if(e.key==="ArrowDown"||e.key==="ArrowUp"){w.style.height=clamp(w.offsetHeight+(e.key==="ArrowDown"?40:-40))+"px";store.set("mapH",w.offsetHeight);map.invalidateSize()}});
+$("#homebtn").addEventListener("click",()=>{if(homeMarker){flyTo(homeMarker.getLatLng(),15);setTimeout(()=>homeMarker.openPopup(),650)}});
+(function(){const plan=$("#plan"), cards=$("#cards"), list=$("#list");let cst=null;
+  const now=()=>performance.now();
+  // Loslassen: schneller Wisch nach oben = Vollbild, nach unten = klein bzw. weg; langsam = bleibt stufenlos stehen
+  function finish(hist,moved,grab){plan.classList.remove("drag");cards.classList.remove("drag");
+    if(moved<6){ if(grab) setSnap(snap==="peek"||snap==="hidden"?"mid":"peek"); else setSheet(snapPx(snap)); return }
+    const last=hist[hist.length-1], first=hist.find(s=>last[1]-s[1]<120)||hist[0];
+    const vel=(last[0]-first[0])/Math.max(16,last[1]-first[1]);   // px pro ms, positiv = nach unten
+    if(vel<-0.3){ setSnap("full"); return }
+    if(vel>0.3){ setSnap(planVis>snapPx("peek")+40?"peek":"hidden"); return }
+    if(planVis<snapPx("peek")*.6) setSnap("hidden");
+    else if(planVis>winH()-70) setSnap("full");
+    else { store.set("planR",(planVis/winH()).toFixed(3)); setSnap("free") } }
+  // Finger: überall auf dem Plan wischen. Erst klappt das Blatt auf, im Vollbild scrollt die Liste.
+  let t=null;
+  plan.addEventListener("touchstart",e=>{if(e.touches.length!==1){t=null;return}const q=e.touches[0];
+    t={y0:q.clientY,x0:q.clientX,v0:planVis,go:null,moved:0,grab:!!e.target.closest(".grab"),zone:!!e.target.closest(".grab,.hero"),hist:[[q.clientY,now()]]}},{passive:true});
+  plan.addEventListener("touchmove",e=>{if(!t)return;const q=e.touches[0],dy=q.clientY-t.y0,dx=q.clientX-t.x0;
+    if(t.go===null){ if(Math.abs(dy)<5&&Math.abs(dx)<5) return;
+      if(Math.abs(dx)>Math.abs(dy)){t=null;return}
+      t.go=t.zone||snap==="peek"||snap==="hidden"||(dy<0&&snap!=="full")||(dy>0&&list.scrollTop<=0);
+      if(t.go){plan.classList.add("drag");cards.classList.add("drag")} }
+    if(!t.go) return; e.preventDefault(); t.moved=Math.max(t.moved,Math.abs(dy)); setSheet(t.v0-dy); t.hist.push([q.clientY,now()]); if(t.hist.length>8)t.hist.shift()},{passive:false});
+  const tend=()=>{if(!t)return;const d=t;t=null;if(d.go) finish(d.hist,d.moved,d.grab); else if(d.grab&&d.go===null) finish(d.hist,0,true)};
+  plan.addEventListener("touchend",tend);plan.addEventListener("touchcancel",tend);
+  // Maus (Computer): am Griff oder Stadtnamen ziehen
+  let m=null;
+  plan.addEventListener("pointerdown",e=>{if(e.pointerType==="touch"||!e.target.closest(".grab,.hero"))return;
+    m={y0:e.clientY,v0:planVis,moved:0,grab:!!e.target.closest(".grab"),hist:[[e.clientY,now()]]};plan.classList.add("drag");cards.classList.add("drag");try{plan.setPointerCapture(e.pointerId)}catch(_){}});
+  plan.addEventListener("pointermove",e=>{if(!m)return;m.moved=Math.max(m.moved,Math.abs(e.clientY-m.y0));setSheet(m.v0+m.y0-e.clientY);m.hist.push([e.clientY,now()]);if(m.hist.length>8)m.hist.shift()});
+  const mend=()=>{if(!m)return;const d=m;m=null;finish(d.hist,d.moved,d.grab)};
+  plan.addEventListener("pointerup",mend);plan.addEventListener("pointercancel",mend);
+  window.addEventListener("resize",()=>setSheet(snapPx(snap)));
+  cards.addEventListener("scroll",()=>{clearTimeout(cst);cst=setTimeout(()=>{if(Date.now()<ignoreScroll)return;const mid=cards.scrollLeft+cards.clientWidth/2;let best=null,bd=1e9;
+    cards.querySelectorAll(".card").forEach(el=>{const d=Math.abs(el.offsetLeft+el.offsetWidth/2-mid);if(d<bd){bd=d;best=el}});
+    if(best&&best.dataset.k!==activeK) activate(best.dataset.k,true)},130)},{passive:true});
+  let cy=null,cx=0;   // Karten nach unten wischen blendet alles aus
+  cards.addEventListener("pointerdown",e=>{cy=e.clientY;cx=e.clientX});
+  cards.addEventListener("pointerup",e=>{if(cy===null)return;const dy=e.clientY-cy,dx=Math.abs(e.clientX-cx);cy=null;if(Math.abs(dy)>45&&Math.abs(dy)>dx*1.4){cards.dataset.swiped="1";setSnap(dy>0?"hidden":"full")}});
+  cards.addEventListener("pointercancel",()=>{cy=null});
+  let ry=null; const ro=$("#reopen");
+  ro.addEventListener("pointerdown",e=>{ry=e.clientY});
+  ro.addEventListener("pointerup",e=>{if(ry!==null&&ry-e.clientY>30){ro.dataset.swiped="1";setSnap("full")}ry=null});
+  ro.addEventListener("click",()=>{if(ro.dataset.swiped){delete ro.dataset.swiped;return}setSnap("peek")});
+  cards.addEventListener("click",e=>{if(cards.dataset.swiped){delete cards.dataset.swiped;return}const c=e.target.closest(".card");if(c){activate(c.dataset.k,true);openSheet(c.dataset.k)}});
 })();
 setInterval(()=>{const n=document.querySelector(".next");if(n){const d=document.createElement("div");d.innerHTML=nextUp(DAYS[cur]);n.replaceWith(d.firstChild||"")}},60000);
 $("#shopbtn").addEventListener("click",()=>{shopsOn=!shopsOn;$("#shopbtn").setAttribute("aria-pressed",shopsOn);if(shopsOn)loadLiveShops();updateShops()});
+$("#plan").dataset.s=snap; $("#stage").dataset.s=snap; setSheet(snapPx(snap));
 render();
+loadWeather();
+if(window.isSecureContext&&navigator.geolocation) gpsToggle();
 </script>
 </body>
 </html>
