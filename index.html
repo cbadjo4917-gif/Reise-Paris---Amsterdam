@@ -56,9 +56,6 @@ h1 i{font-style:normal;color:var(--acc)}
 .mapbtns{position:absolute;right:10px;top:10px;z-index:500;display:flex;flex-direction:column;gap:8px;align-items:flex-end}
 .mapbtn{background:var(--card);border:0;border-radius:999px;padding:9px 13px;font:600 12px var(--body);box-shadow:0 2px 10px rgba(0,0,0,.22);display:flex;align-items:center;gap:7px}
 .mapbtn[hidden]{display:none}
-.herelist{display:flex;flex-direction:column;gap:8px;margin-top:12px}
-.herelist a{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:13px 14px;border-radius:12px;background:var(--line);color:inherit;text-decoration:none}
-.herelist span{flex:none;font-size:12px;color:var(--muted)}
 .mapbtn .dot{width:9px;height:9px;border-radius:50%;background:var(--muted)}
 .mapbtn[aria-pressed=true]{background:var(--head);color:#fff}
 #gpsbtn[aria-pressed=true] .dot{background:#4aa3ff;box-shadow:0 0 0 3px rgba(74,163,255,.35)}
@@ -211,6 +208,41 @@ body[data-c=ams] .card.ev{background:linear-gradient(135deg,#0e2a2b,#1f6f6a 55%,
 #pass h3{font:500 11px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:22px 0 10px}
 .pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(86px,1fr));gap:12px;justify-items:center}
 .pgrid button{background:none;border:0;padding:0}
+#tourbar{position:absolute;left:10px;right:10px;top:10px;z-index:565;display:none;background:var(--head);color:#f1f0ec;border-radius:16px;padding:10px 12px;box-shadow:0 6px 18px rgba(0,0,0,.35);font-size:13px}
+#tourbar.on{display:block}
+#tourbar.on ~ #shopbar{top:118px}
+#tourbar.on ~ .mapbtns{top:122px}
+#tourbar.on ~ #shopbar.on ~ .mapbtns{top:200px}
+.tb1{font-size:14px;line-height:1.3}
+.tb1 b{color:#fff}
+.tb2{display:flex;align-items:center;gap:8px;margin-top:6px;font:500 12px var(--mono);color:#b9bdd0}
+.tb2 .tsim{background:var(--acc);color:var(--on-acc);border-radius:999px;padding:1px 8px}
+#tend{margin-left:auto;border:0;border-radius:999px;background:rgba(255,255,255,.12);color:#fff;padding:5px 11px;font:600 12px var(--body)}
+.twarn{margin-top:7px;background:#f2a94a;color:#2a1700;border-radius:10px;padding:6px 9px;font-weight:600}
+.tstop{width:34px;height:34px;border-radius:50%;background:var(--acc);color:var(--on-acc);border:3px solid #fff;box-shadow:0 3px 8px rgba(0,0,0,.45);display:grid;place-items:center;font:700 14px var(--mono)}
+.tdisc{width:24px;height:24px;border-radius:50%;background:#3d6be0;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.4);display:grid;place-items:center}
+.tdisc.opt{background:#7c88a3}
+.tstop.seen,.tdisc.seen{filter:grayscale(1);opacity:.55}
+.tme{width:22px;height:22px;border-radius:50%;background:#2f8cff;border:3px solid #fff;box-shadow:0 0 0 7px rgba(47,140,255,.25);position:relative}
+.tme i{position:absolute;left:50%;top:-13px;margin-left:-6px;width:0;height:0;border-left:6px solid transparent;border-right:6px solid transparent;border-bottom:10px solid #2f8cff;transform-origin:6px 21px}
+.tourbox{margin:0 0 22px;padding:14px;border-radius:16px;background:var(--card);box-shadow:0 1px 0 var(--line)}
+.tourbox .bh{margin-bottom:6px}
+.tbtns{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 12px}
+.tbig{border:0;border-radius:999px;background:var(--acc);color:var(--on-acc);font:700 15px var(--body);padding:12px 18px}
+.tsm{border:1px solid var(--line);border-radius:999px;background:none;font:600 13px var(--body);padding:10px 14px}
+.tlist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
+.tlist button{width:100%;display:flex;align-items:flex-start;gap:10px;text-align:left;border:0;background:none;padding:7px 2px;border-radius:10px}
+.tlist .tic{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font:700 12px var(--mono);background:#3d6be0;color:#fff}
+.tlist li.s .tic{background:var(--acc);color:var(--on-acc)}
+.tlist li.s b{font-size:15px}
+.tlist b{font-weight:600;font-size:14px}
+.tlist em{font-style:normal;font:500 11px var(--mono);color:var(--muted)}
+.tlist small{display:block;color:var(--muted);font-size:12px;line-height:1.35;margin-top:1px}
+.tlist i{margin-left:auto;font-style:normal;color:var(--green);font-weight:700}
+.tlist li.seen{opacity:.6}
+.treset{margin-top:10px;border:0;background:none;color:var(--muted);text-decoration:underline;font-size:12px;padding:4px 0}
+.tlook{margin:10px 0 0;font-size:15px}
+.card.td{background:linear-gradient(135deg,#1d2f6b,#3d6be0)}
 #toast{position:fixed;left:16px;right:16px;bottom:16px;z-index:900;background:var(--head);color:#fff;border-radius:14px;padding:12px 14px;font-size:13px;display:none;box-shadow:0 6px 20px rgba(0,0,0,.35)}
 #toast.on{display:block}
 </style>
@@ -228,10 +260,10 @@ body[data-c=ams] .card.ev{background:linear-gradient(135deg,#0e2a2b,#1f6f6a 55%,
 </header>
 <div id="stage">
   <div id="map"></div>
+  <div id="tourbar" aria-live="polite"></div>
   <div id="shopbar" aria-live="polite"></div>
   <div class="mapbtns">
     <button class="mapbtn" id="gpsbtn" aria-pressed="false"><i class="dot"></i><span>GPS</span></button>
-    <button class="mapbtn" id="herebtn"><svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 15h-2v-6h2zm0-8h-2V7h2z"/></svg><span>Was ist hier?</span></button>
     <button class="mapbtn" id="homebtn"><svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><path d="M12 3 2 12h3v9h5v-6h4v6h5v-9h3z"/></svg><span>Zuhause</span></button>
     <button class="mapbtn" id="shopbtn" aria-pressed="false" hidden><i class="dot"></i><span>Coffeeshops</span></button>
   </div>
@@ -259,19 +291,19 @@ const CONFIG = {
 
 /* ===== Texte der Oberfläche ===== */
 const UI = {
-  de:{here:"Was ist hier?",hereWait:"Schaue nach, was hier ist …",hereNone:"Hier habe ich nichts gefunden",hereSub:"In deiner Nähe",street:"Straße",gpsOn:"GPS an",gpsOff:"GPS",route:"Route",web:"Website",wiki:"Geschichte",f:"gebucht",m:"Must-see",o:"optional",
+  de:{gpsOn:"GPS an",gpsOff:"GPS",route:"Route",web:"Website",wiki:"Geschichte",f:"gebucht",m:"Must-see",o:"optional",
       near:"Nächster Coffeeshop",walk:"Min. zu Fuß",needGps:"GPS einschalten, dann zeigt die App den nächsten Coffeeshop und die Gehzeit.",
       far:"Kein Coffeeshop in der Nähe gefunden.",shopNote:"Zutritt ab 18, Ausweis mitnehmen.",split:"Splitwise öffnen",docs:"Tickets & Dokumente",soon:"Link folgt",
       approx:"Pins und Gehzeiten sind Näherungen. Kartendaten © OpenStreetMap.",
       gpsDenied:"Standort nicht freigegeben. Bitte in den Browser-Einstellungen für diese Seite erlauben.",gpsNone:"Standort gerade nicht verfügbar.",gpsHttps:"GPS funktioniert nur, wenn die Seite über https geöffnet ist.",
       away:"entfernt",today:"heute",pass:"Reisepass",stamp:"Stempeln",stamped:"Gestempelt",arrived:"Angekommen",listen:"Vorlesen",stop:"Stopp",more:"Mehr auf Wikipedia",close:"Schließen",rain:"Regen",loading:"Lade Geschichte …",stampsOf:"Stempel",event:"Event",onNow:"Gerade los in der Stadt",info:"Infos",home:"Zuhause",homeSub:"Unterkunft",gpsWait:"Suche Standort …",gpsFound:"Standort gefunden",next:"Als Nächstes",inT:"in",dayN:"Tag"},
-  tr:{here:"Burası neresi?",hereWait:"Burası aranıyor …",hereNone:"Burada bir şey bulunamadı",hereSub:"Yakınında",street:"Sokak",gpsOn:"GPS açık",gpsOff:"GPS",route:"Yol tarifi",web:"Web sitesi",wiki:"Tarihçe",f:"rezerve",m:"Mutlaka gör",o:"isteğe bağlı",
+  tr:{gpsOn:"GPS açık",gpsOff:"GPS",route:"Yol tarifi",web:"Web sitesi",wiki:"Tarihçe",f:"rezerve",m:"Mutlaka gör",o:"isteğe bağlı",
       near:"En yakın coffeeshop",walk:"dk yürüyerek",needGps:"GPS'i açın; uygulama en yakın coffeeshop'u ve yürüme süresini gösterir.",
       far:"Yakında coffeeshop bulunamadı.",shopNote:"Giriş 18 yaş üstü, kimlik gerekli.",split:"Splitwise'ı aç",docs:"Biletler ve belgeler",soon:"Bağlantı eklenecek",
       approx:"İşaretler ve yürüme süreleri yaklaşık değerlerdir. Harita verileri © OpenStreetMap.",
       gpsDenied:"Konum izni verilmedi. Lütfen tarayıcı ayarlarından bu sayfa için izin verin.",gpsNone:"Konum şu anda alınamıyor.",gpsHttps:"GPS yalnızca sayfa https üzerinden açıldığında çalışır.",
       away:"uzaklıkta",today:"bugün",pass:"Seyahat pasaportu",stamp:"Damgala",stamped:"Damgalandı",arrived:"Vardınız",listen:"Sesli dinle",stop:"Durdur",more:"Vikipedi'de devamı",close:"Kapat",rain:"Yağmur",loading:"Hikâye yükleniyor …",stampsOf:"damga",event:"Etkinlik",onNow:"Şehirde şu an neler var",info:"Bilgi",home:"Ev",homeSub:"Konaklama",gpsWait:"Konum aranıyor …",gpsFound:"Konum bulundu",next:"Sıradaki",inT:"",dayN:"Gün"},
-  en:{here:"What's here?",hereWait:"Looking up where you are …",hereNone:"Nothing found here",hereSub:"Near you",street:"Street",gpsOn:"GPS on",gpsOff:"GPS",route:"Directions",web:"Website",wiki:"History",f:"booked",m:"Must-see",o:"optional",
+  en:{gpsOn:"GPS on",gpsOff:"GPS",route:"Directions",web:"Website",wiki:"History",f:"booked",m:"Must-see",o:"optional",
       near:"Nearest coffeeshop",walk:"min walk",needGps:"Turn on GPS and the app shows the nearest coffeeshop and the walking time.",
       far:"No coffeeshop found nearby.",shopNote:"18+ only, bring ID.",split:"Open Splitwise",docs:"Tickets & documents",soon:"Link to follow",
       approx:"Pins and walking times are approximate. Map data © OpenStreetMap.",
@@ -476,7 +508,6 @@ function render(){
     .bindPopup(()=>popup(T("home")+" · "+hp[0],hq,pos?fmtDist(meters(pos,[hp[1],hp[2]]))+" · "+walkMin(meters(pos,[hp[1],hp[2]]))+" "+T("walk"):T("homeSub"))).addTo(pinLayer);
   pins[hid]=homeMarker; homeMarker.num="⌂"; bounds.push([hp[1],hp[2]]);
   $("#homebtn span").textContent=T("home");
-  $("#herebtn span").textContent=T("here");
   let html='<div class="hero"><div class="kicker">'+T("dayN")+" "+(cur+1)+"/"+DAYS.length+" · "+
     new Intl.DateTimeFormat(lang,{weekday:"long",day:"numeric",month:"long"}).format(new Date(day.d+"T12:00:00"))+"</div>"+
     '<div class="city">'+city+"</div><h2>"+esc(L3(day.h))+"</h2>"+
@@ -520,7 +551,7 @@ function render(){
   $("#gpsbtn span").textContent=watchId!==null?(pos?T("gpsOn"):T("gpsWait")):T("gpsOff");
   $("#shopbtn").hidden=day.c!=="ams";
   if(day.c!=="ams"&&shopsOn){shopsOn=false;$("#shopbtn").setAttribute("aria-pressed","false")}
-  updateDistances(); updateShops(); loadThumbs(); updateStampUI(); paintWeather();
+  updateDistances(); updateShops(); loadThumbs(); updateStampUI(); paintWeather(); tourRender();
 }
 /* Fotos: kleines Vorschaubild aus Wikipedia, nur wenn es eines gibt */
 const thumbCache={};
@@ -545,7 +576,7 @@ function coverPx(){const c=$("#cards");return planVis+(c.classList.contains("hid
 function flyTo(ll,z){z=Math.max(map.getZoom(),z||15);const pt=map.project(ll,z).add([0,coverPx()/2]);map.flyTo(map.unproject(pt,z),z,{duration:.55})}
 function activate(k,fly){activeK=k;document.querySelectorAll(".card").forEach(el=>el.classList.toggle("act",el.dataset.k===k));
   document.querySelectorAll(".pin.act,.evm.act").forEach(e=>e.classList.remove("act"));
-  const m=pins[k]||evMarkers[k]; if(m){const el=m.getElement();if(el&&el.firstChild)el.firstChild.classList.add("act");if(fly)flyTo(m.getLatLng(),15)}}
+  const m=pins[k]||evMarkers[k]||tourMk[k]; if(m){const el=m.getElement();if(el&&el.firstChild)el.firstChild.classList.add("act");if(fly)flyTo(m.getLatLng(),15)}}
 function pickCard(k){ if(snap!=="peek") setSnap("peek"); const el=document.querySelector('.card[data-k="'+k+'"]');
   ignoreScroll=Date.now()+900; if(el) el.scrollIntoView({behavior:"smooth",inline:"center",block:"nearest"}); activate(k,true)}
 function updateDistances(){document.querySelectorAll(".dist").forEach(el=>{
@@ -566,7 +597,7 @@ function gpsStart(precise){
       if(!accCircle) accCircle=L.circle(pos,{radius:r,color:"#2f8cff",weight:1,fillOpacity:.12,interactive:false}).addTo(map); else accCircle.setLatLng(pos).setRadius(r);
       $("#gpsbtn span").textContent=T("gpsOn");
       if(first){first=false;const hp=P[HOME[DAYS[cur].c]];if(meters(pos,[hp[1],hp[2]])<40000)flyTo(pos,15);toast(T("gpsFound")+" (±"+Math.round(p.coords.accuracy)+" m)")}
-      updateDistances();updateShops();checkArrival()},
+      updateDistances();updateShops();checkArrival();if(!tour.sim)tourFix(pos,p.coords.accuracy||99,p.coords.heading)},
     e=>{ if(e.code===1){toast(T("gpsDenied"));gpsStop();return}
       if(precise&&!pos){navigator.geolocation.clearWatch(watchId);gpsStart(false);return}   // ohne Satellit über Netz versuchen
       if(!pos) toast(T("gpsNone")) },
@@ -633,7 +664,7 @@ function openSheet(id,arrived){
     storyFor(id).then(t=>{const s=$("#story"); if(s&&sheetId===id) s.textContent=t}); }
   $("#sheet").classList.add("on"); $("#scrim").classList.add("on");
 }
-function closeSheet(){stopSay();sheetId=null;$("#sheet").classList.remove("on");$("#scrim").classList.remove("on")}
+function closeSheet(){stopSay();tour.openId=null;tourNext();sheetId=null;$("#sheet").classList.remove("on");$("#scrim").classList.remove("on")}
 function openPass(){
   const grp=c=>stampIds.filter(id=>(P[id][1]>50)===(c==="ams")).map(id=>'<button data-open="'+id+'">'+stampHtml(id)+"</button>").join("");
   $("#pass").innerHTML='<button class="x" data-close aria-label="'+T("close")+'">×</button><div class="kicker">'+stampIds.filter(i=>visited[i]).length+"/"+stampIds.length+" "+T("stampsOf")+"</div><h2>"+T("pass")+"</h2>"+
@@ -641,7 +672,7 @@ function openPass(){
   $("#pass").classList.add("on");
 }
 function checkArrival(){
-  if(!pos||lastAcc>100||$("#sheet").classList.contains("on")||$("#pass").classList.contains("on")) return;
+  if(tour.on||!pos||lastAcc>100||$("#sheet").classList.contains("on")||$("#pass").classList.contains("on")) return;
   let best=null; stampIds.forEach(id=>{ if(visited[id]) return; const m=meters(pos,[P[id][1],P[id][2]]); if(m<90&&(!best||m<best.m)) best={id,m} });
   if(best){ setStamp(best.id,true); if(navigator.vibrate) navigator.vibrate([80,60,160]); openSheet(best.id,true) }
 }
@@ -668,6 +699,339 @@ function loadWeather(){["par","ams"].forEach(c=>{const k="wx2:"+c; let s=null; t
   fetch("https://api.open-meteo.com/v1/forecast?latitude="+WXLL[c][0]+"&longitude="+WXLL[c][1]+"&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto&start_date="+DAYS[0].d+"&end_date="+DAYS[DAYS.length-1].d)
     .then(r=>r.json()).then(j=>{ if(!j.daily) return; wx[c]=j.daily; store.set(k,JSON.stringify({t:Date.now(),d:j.daily})); paintWeather() }).catch(()=>{}) })}
 
+/* ===== Walking Tour Museumplein → Waterlooplein (Do 17.12.) =====
+   Punkte: k "s" = Stopp (großer Pin, Radius 60 m), "d" = Entdeckung (Lupe, Radius 35 m).
+   ll = Startkoordinate; m = Suchmuster für OpenStreetMap, damit die App die Lage beim Start auf den genauen OSM-Punkt setzt.
+   Texte je [de, tr, en]. */
+const TOUR_DAY="2026-12-17";
+const TL={
+ de:{start:"Tour starten",sim:"Tour simulieren",stop:"Tour beenden",simOn:"Simulation",title:"Walking Tour Museumplein → Waterlooplein",
+     intro:"Einfach starten, wann ihr wollt. Die App führt euch mit GPS, Punkte poppen automatisch auf, wenn ihr in der Nähe seid. Ohne GPS: Punkte in der Liste antippen.",
+     next:"Nächster Stopp",found:"entdeckt",look:"Achte auf",bg:"Hintergrund",seen:"Gesehen",toNext:"Route zum nächsten Stopp",listen:"Vorlesen",stopSay:"Stopp",wiki:"Wikipedia",
+     closes:"schließt in {m} Min",closed:"hat schon geschlossen",late:"schließt um {c}, ihr seid erst ca. {a} da",done:"Ziel erreicht",opt:"optional",stopL:"Stopp",discL:"Entdeckung",
+     geo:"Lage aus OpenStreetMap übernommen",geoFail:"OpenStreetMap nicht erreichbar, Punkte sind ungefähr",routeFail:"Fußweg nicht ladbar, Linie verbindet die Punkte direkt",
+     wake:"Bildschirm bleibt an",reset:"Fortschritt zurücksetzen",fin:"Tour beendet. Schön war's!"},
+ tr:{start:"Turu başlat",sim:"Turu simüle et",stop:"Turu bitir",simOn:"Simülasyon",title:"Yürüyüş turu Museumplein → Waterlooplein",
+     intro:"İstediğiniz zaman başlatın. Uygulama GPS ile yol gösterir; bir noktaya yaklaşınca bilgi kendiliğinden açılır. GPS yoksa listedeki noktalara dokunun.",
+     next:"Sıradaki durak",found:"keşfedildi",look:"Dikkat et",bg:"Arka plan",seen:"Gördüm",toNext:"Sonraki durağa yol tarifi",listen:"Sesli dinle",stopSay:"Durdur",wiki:"Vikipedi",
+     closes:"{m} dk içinde kapanıyor",closed:"çoktan kapandı",late:"{c}'de kapanıyor, siz ancak {a} civarı oradasınız",done:"Hedefe ulaşıldı",opt:"isteğe bağlı",stopL:"Durak",discL:"Keşif",
+     geo:"Konumlar OpenStreetMap'ten alındı",geoFail:"OpenStreetMap'e ulaşılamadı, noktalar yaklaşık",routeFail:"Yürüyüş yolu yüklenemedi, çizgi noktaları doğrudan bağlıyor",
+     wake:"Ekran açık kalıyor",reset:"İlerlemeyi sıfırla",fin:"Tur bitti. Harikaydı!"},
+ en:{start:"Start tour",sim:"Simulate tour",stop:"End tour",simOn:"Simulation",title:"Walking tour Museumplein → Waterlooplein",
+     intro:"Start whenever you like. The app guides you by GPS and points pop up automatically when you get close. Without GPS, tap the points in the list.",
+     next:"Next stop",found:"discovered",look:"Look for",bg:"Background",seen:"Seen it",toNext:"Directions to next stop",listen:"Read aloud",stopSay:"Stop",wiki:"Wikipedia",
+     closes:"closes in {m} min",closed:"has already closed",late:"closes at {c}, you'll only get there around {a}",done:"Finish reached",opt:"optional",stopL:"Stop",discL:"Discovery",
+     geo:"Positions taken from OpenStreetMap",geoFail:"OpenStreetMap not reachable, points are approximate",routeFail:"Walking path could not load, the line joins the points directly",
+     wake:"Screen stays on",reset:"Reset progress",fin:"Tour finished. Well done!"}
+};
+const TT=k=>(TL[lang]||TL.de)[k];
+const TP=[
+ {id:"S1",k:"s",n:1,ll:[52.35828,4.88107],m:/^Van Gogh Museum$/i,w:"Van Gogh Museum",
+  t:["Van Gogh Museum (Start)","Van Gogh Müzesi (Başlangıç)","Van Gogh Museum (start)"],
+  look:["Start der Tour. Die erste Entdeckung wartet gleich hinter dem Museum.","Turun başlangıcı. İlk keşif müzenin hemen arkasında.","Start of the tour. The first discovery is right behind the museum."],
+  bg:["Größte Van-Gogh-Sammlung der Welt mit rund 200 Gemälden.","Yaklaşık 200 tabloyla dünyanın en büyük Van Gogh koleksiyonu.","The world's largest Van Gogh collection, with around 200 paintings."]},
+ {id:"B1",k:"d",ll:[52.35775,4.88082],w:"Van Gogh Museum",
+  t:["Der ovale Flügel","Oval kanat","The oval wing"],
+  look:["Den ovalen Flügel auf der Rückseite des Museums.","Müzenin arka tarafındaki oval kanat.","The oval wing at the back of the museum."],
+  bg:["Das Museum besteht aus drei Bauten: dem Hauptgebäude von Rietveld (1973), dem ovalen Ausstellungsflügel von Kurokawa (1999) und der gläsernen Eingangshalle (2015).","Müze üç yapıdan oluşur: Rietveld'in ana binası (1973), Kurokawa'nın oval sergi kanadı (1999) ve cam giriş holü (2015).","The museum is three buildings: Rietveld's main building (1973), Kurokawa's oval exhibition wing (1999) and the glass entrance hall (2015)."]},
+ {id:"B3",k:"d",ll:[52.35700,4.88010],w:"Concertgebouw",
+  t:["Blick zum Concertgebouw","Concertgebouw manzarası","View of the Concertgebouw"],
+  look:["Die goldene Lyra oben auf dem Dach des Concertgebouw.","Concertgebouw'un çatısındaki altın lir.","The golden lyre on top of the Concertgebouw's roof."],
+  bg:["Der Konzertsaal steht auf über 2.000 Holzpfählen. In den 1980ern waren sie verfault und wurden durch Beton ersetzt, während oben weiter Konzerte liefen.","Konser salonu 2.000'den fazla ahşap kazık üzerinde durur. 1980'lerde kazıklar çürümüştü ve betonla değiştirildi.","The concert hall stands on more than 2,000 wooden piles. By the 1980s they had rotted and were replaced with concrete."]},
+ {id:"B2",k:"d",ll:[52.35790,4.88250],w:"Museumplein",
+  t:["Der schräge Rasen","Eğimli çimen","The sloping lawn"],
+  look:["Den schräg ansteigenden Rasen auf dem Museumplein.","Museumplein'daki eğimli yükselen çimen.","The tilted lawn rising up on the Museumplein."],
+  bg:["Unter dem Rasen liegen ein Albert-Heijn-Supermarkt und eine Tiefgarage. Der Hügel ist ihr Dach.","Çimenin altında bir Albert Heijn süpermarketi ve yeraltı otoparkı var. Tepe onların çatısı.","Underneath the lawn are an Albert Heijn supermarket and an underground car park. The slope is their roof."]},
+ {id:"B4",k:"d",ll:[52.35740,4.88470],w:"Amsterdammertje",
+  t:["Die braunen Poller","Kahverengi babalar","The brown bollards"],
+  look:["Braune Eisenpoller mit drei Kreuzen am Straßenrand.","Kaldırım kenarında üç çarpılı kahverengi demir babalar.","Brown iron bollards with three crosses along the kerb."],
+  bg:["Sie heißen „Amsterdammertjes“. Die drei Andreaskreuze stammen aus dem Stadtwappen. Aufgestellt wurden sie gegen Falschparker auf dem Gehweg.","Adları “Amsterdammertje”. Üç Aziz Andreas haçı şehir arması'ndan gelir. Kaldırıma park edenlere karşı konuldular.","They're called “Amsterdammertjes”. The three St Andrew's crosses come from the city's coat of arms. They were put up to stop cars parking on the pavement."]},
+ {id:"B5",k:"d",ll:[52.35650,4.88720],w:"Grachtenpand",
+  t:["Haken am Giebel","Alınlıktaki kanca","Hooks on the gables"],
+  look:["Die Haken oben am Giebel und Fassaden, die leicht nach vorn kippen.","Alınlığın tepesindeki kancalar ve hafifçe öne eğik cepheler.","The hooks at the top of the gables and facades that lean slightly forward."],
+  bg:["Am Balken mit Haken (Hijsbalk) werden Möbel per Seil durchs Fenster gehievt, weil die Treppen zu eng sind. Die Neigung verhindert, dass die Last gegen die Fassade schlägt. Schmal sind die Häuser, weil früher nach Breite besteuert wurde.","Kancalı kirişle (hijsbalk) mobilyalar ip ile pencereden içeri alınır, çünkü merdivenler çok dar. Öne eğim yükün cepheye çarpmasını önler. Evler dar, çünkü eskiden genişliğe göre vergi alınırdı.","Furniture is hoisted through the windows on the beam with the hook (hijsbalk) because the stairs are too narrow. The lean stops loads hitting the facade. The houses are narrow because tax used to be charged by width."]},
+ {id:"B6",k:"d",ll:[52.35585,4.89085],w:"De Pijp",
+  t:["Willkommen in De Pijp","De Pijp'e hoş geldiniz","Welcome to De Pijp"],
+  look:["Die Straßenschilder: lauter Malernamen.","Sokak tabelaları: hepsi ressam adları.","The street signs: all painters' names."],
+  bg:["Die Straßen sind nach Malern des Goldenen Zeitalters benannt, etwa Ferdinand Bol und Albert Cuyp. Ende des 19. Jahrhunderts entstand hier ein billiges Arbeiterviertel.","Sokaklar Altın Çağ ressamlarının adını taşır, örneğin Ferdinand Bol ve Albert Cuyp. 19. yüzyılın sonunda burası ucuz bir işçi mahallesi olarak kuruldu.","The streets are named after Golden Age painters such as Ferdinand Bol and Albert Cuyp. It was built as a cheap working-class district in the late 19th century."]},
+ {id:"S2",k:"s",n:2,ll:[52.35575,4.89120],m:/^Albert Cuyp ?markt$/i,w:"Albert Cuypmarkt",close:"17:00",
+  t:["Albert Cuyp Markt","Albert Cuyp Pazarı","Albert Cuyp Market"],
+  look:["Der Markt zieht sich die ganze Albert Cuypstraat entlang, heute bis 17:00.","Pazar tüm Albert Cuypstraat boyunca uzanır, bugün 17:00'ye kadar.","The market runs the length of Albert Cuypstraat, today until 17:00."],
+  bg:["Einer der bekanntesten Straßenmärkte der Niederlande: Obst, Fisch, Käse, Stroopwafels und Kleidung.","Hollanda'nın en ünlü sokak pazarlarından biri: meyve, balık, peynir, stroopwafel ve giysi.","One of the best-known street markets in the Netherlands: fruit, fish, cheese, stroopwafels and clothes."]},
+ {id:"B7",k:"d",ll:[52.35540,4.89430],w:"Albert Cuyp",
+  t:["Die Käsestände","Peynir tezgâhları","The cheese stalls"],
+  look:["Die Käsestände in der Mitte des Markts.","Pazarın ortasındaki peynir tezgâhları.","The cheese stalls in the middle of the market."],
+  bg:["Albert Cuyp malte vor allem Landschaften mit Kühen. Den Markt gibt es seit 1905, viele Stände werden in der Familie weitervererbt.","Albert Cuyp en çok inekli manzaralar resmetti. Pazar 1905'ten beri var, tezgâhların çoğu aileden aileye geçer.","Albert Cuyp mostly painted landscapes with cows. The market has been here since 1905 and many stalls are passed down in families."]},
+ {id:"B9",k:"d",ll:[52.35600,4.89300],stol:1,w:"Stolperstein",
+  t:["Stolpersteine","Tökez taşları","Stolpersteine"],
+  look:["Kleine Messingsteine im Gehweg vor einer Haustür.","Bir kapının önünde kaldırımdaki küçük pirinç taşlar.","Small brass stones set into the pavement outside a front door."],
+  bg:["Jeder Stein nennt einen jüdischen Bewohner, der hier lebte und deportiert wurde. De Pijp hatte vor dem Krieg eine große jüdische Gemeinde.","Her taş burada yaşamış ve sürgün edilmiş bir Yahudi sakinin adını taşır. De Pijp'te savaştan önce büyük bir Yahudi topluluğu vardı.","Each stone names a Jewish resident who lived here and was deported. De Pijp had a large Jewish community before the war."]},
+ {id:"B8",k:"d",ll:[52.35445,4.89650],m:/Sarphati/i,w:"Samuel Sarphati",
+  t:["Sarphati-Denkmal","Sarphati Anıtı","Sarphati monument"],
+  look:["Das Denkmal mit Brunnen in der Mitte des Sarphatiparks.","Sarphatipark'ın ortasındaki çeşmeli anıt.","The monument with the fountain in the middle of Sarphatipark."],
+  bg:["Samuel Sarphati war jüdischer Arzt und Stadtreformer. Er brachte Amsterdam eine Müllabfuhr, eine Brotfabrik für günstiges Brot und das Amstel Hotel.","Samuel Sarphati Yahudi bir doktor ve şehir reformcusuydu. Amsterdam'a çöp toplama, ucuz ekmek için bir ekmek fabrikası ve Amstel Hotel'i kazandırdı.","Samuel Sarphati was a Jewish doctor and city reformer. He gave Amsterdam rubbish collection, a bread factory for cheap bread and the Amstel Hotel."]},
+ {id:"S3",k:"s",n:3,ll:[52.35405,4.89995],m:/Sillage/i,w:0,close:"18:00",
+  t:["Cafe Sillage","Cafe Sillage","Cafe Sillage"],
+  look:["Kaffeepause, offen bis 18:00. Alternative: Badeta, Van Woustraat 14.","Kahve molası, 18:00'e kadar açık. Alternatif: Badeta, Van Woustraat 14.","Coffee break, open until 18:00. Alternative: Badeta, Van Woustraat 14."],bg:["","",""]},
+ {id:"B10",k:"d",ll:[52.36030,4.89960],m:/Nederlandsche Bank/i,w:"Paleis voor Volksvlijt",
+  t:["Frederiksplein","Frederiksplein","Frederiksplein"],
+  look:["Das große Bankgebäude am Platz.","Meydandaki büyük banka binası.","The large bank building on the square."],
+  bg:["Hier stand der Glaspalast „Paleis voor Volksvlijt“, der 1929 abbrannte. Heute sitzt hier die Nederlandsche Bank, in deren Tresoren lange die Goldreserven lagen.","Burada 1929'da yanan cam saray “Paleis voor Volksvlijt” vardı. Bugün burada Hollanda Merkez Bankası var; altın rezervleri uzun süre onun kasalarında durdu.","The glass palace “Paleis voor Volksvlijt” stood here until it burned down in 1929. Today it's the Dutch central bank, whose vaults long held the gold reserves."]},
+ {id:"S4",k:"s",n:4,ll:[52.36195,4.89870],m:/Kaldi/i,w:0,close:"17:00",
+  t:["Kaldi","Kaldi","Kaldi"],
+  look:["Kaffee-Stopp, offen bis 17:00.","Kahve molası, 17:00'ye kadar açık.","Coffee stop, open until 17:00."],bg:["","",""]},
+ {id:"S5",k:"s",n:5,ll:[52.36215,4.89895],m:/^Blond/i,w:0,close:"18:00",
+  t:["Blond Amsterdam","Blond Amsterdam","Blond Amsterdam"],
+  look:["Gegenüber von Kaldi, offen bis 18:00.","Kaldi'nin karşısında, 18:00'e kadar açık.","Across from Kaldi, open until 18:00."],bg:["","",""]},
+ {id:"B11",k:"d",ll:[52.36290,4.89800],w:"Gevelsteen",
+  t:["Gevelstenen","Cephe taşları","Gable stones"],
+  look:["Kleine Steinreliefs über den Haustüren.","Kapıların üstündeki küçük taş kabartmalar.","Small stone reliefs above the front doors."],
+  bg:["Gevelstenen waren die Hausnamen, bevor es Hausnummern gab. Das Bild zeigte oft Beruf oder Herkunft des Besitzers.","Gevelsteen'ler, ev numaraları yokken evlerin adıydı. Resim çoğu zaman sahibinin mesleğini ya da kökenini gösterirdi.","Gable stones were house names before there were house numbers. The picture often showed the owner's trade or origin."]},
+ {id:"B12",k:"d",ll:[52.36310,4.89960],m:/^Amstelkerk$/i,w:"Amstelkerk",
+  t:["Amstelkerk","Amstelkerk","Amstelkerk"],
+  look:["Die Holzkirche am Amstelveld.","Amstelveld'deki ahşap kilise.","The wooden church on the Amstelveld."],
+  bg:["Um 1670 als Notkirche aus Holz gebaut. Die geplante richtige Steinkirche wurde nie gebaut, also blieb die Notlösung.","1670 civarında geçici bir ahşap kilise olarak yapıldı. Planlanan gerçek taş kilise hiç yapılmadı, geçici çözüm kaldı.","Built around 1670 as a temporary wooden church. The real stone church was never built, so the stopgap stayed."]},
+ {id:"B13",k:"d",ll:[52.36375,4.90170],r:55,m:/^Magere Brug$/i,w:"Magere Brug",
+  t:["Magere Brug","Magere Brug","Magere Brug"],
+  look:["Die weiße hölzerne Zugbrücke über die Amstel.","Amstel üzerindeki beyaz ahşap açılır köprü.","The white wooden drawbridge over the Amstel."],
+  bg:["Die berühmteste Brücke der Stadt. Abends ist sie mit Hunderten Lämpchen beleuchtet.","Şehrin en ünlü köprüsü. Akşamları yüzlerce küçük lambayla aydınlatılır.","The city's most famous bridge. In the evening it's lit up with hundreds of little lights."]},
+ {id:"S6",k:"s",n:6,ll:[52.36530,4.89720],m:/Boerejongens/i,w:0,
+  t:["Boerejongens (Coffeeshop)","Boerejongens (Coffeeshop)","Boerejongens (coffeeshop)"],
+  look:["Nur Bargeld, Ausweis mitnehmen, Mütze ab. Zutritt ab 18.","Yalnızca nakit, kimlik yanınızda olsun, şapkayı çıkarın. 18 yaş üstü.","Cash only, bring ID, hats off. 18+ only."],bg:["","",""]},
+ {id:"S7",k:"s",n:7,ll:[52.36619,4.894596],m:/Tuschinski/i,w:"Tuschinski Theatre",
+  t:["Tuschinski Theater","Tuschinski Sineması","Tuschinski Theatre"],
+  look:["Die Fassade mit den zwei Türmen.","İki kuleli cephe.","The facade with its two towers."],bg:["","",""]},
+ {id:"B14",k:"d",ll:[52.36619,4.894596],w:"Tuschinski Theatre",
+  t:["Ins Foyer","Fuayeye girin","Into the foyer"],
+  look:["Geh kurz ins Foyer und schau nach oben.","Fuayeye kısaca girin ve yukarı bakın.","Step into the foyer and look up."],
+  bg:["Das Kino von 1921 mischt Art déco und Amsterdamer Schule. Gründer Abraham Tuschinski wurde 1942 in Auschwitz ermordet.","1921 tarihli sinema art deco ile Amsterdam Okulu'nu birleştirir. Kurucusu Abraham Tuschinski 1942'de Auschwitz'te öldürüldü.","The 1921 cinema blends Art Deco and the Amsterdam School. Its founder Abraham Tuschinski was murdered in Auschwitz in 1942."]},
+ {id:"B15",k:"d",ll:[52.36712,4.89305],m:/^Munttoren$/i,w:"Munttoren",
+  t:["Munttoren","Munttoren","Munttoren"],
+  look:["Den Turm mit der Uhr am Muntplein.","Muntplein'deki saatli kule.","The tower with the clock on the Muntplein."],
+  bg:["Er ist der Rest eines alten Stadttors. 1672 wurden hier Münzen geprägt, daher der Name. Das Glockenspiel spielt alle 15 Minuten.","Eski bir şehir kapısından kalan kısım. 1672'de burada para basıldı, adı oradan gelir. Çan seti her 15 dakikada bir çalar.","It's what remains of an old city gate. Coins were minted here in 1672, hence the name. The carillon plays every 15 minutes."]},
+ {id:"S8",k:"s",n:8,ll:[52.36667,4.89194],m:/^Bloemenmarkt$/i,w:"Bloemenmarkt",close:"17:30",
+  t:["Bloemenmarkt","Bloemenmarkt (Çiçek pazarı)","Bloemenmarkt (flower market)"],
+  look:["Blumenmarkt an der Singel, offen bis 17:30.","Singel kıyısında çiçek pazarı, 17:30'a kadar açık.","Flower market on the Singel, open until 17:30."],bg:["","",""]},
+ {id:"B16",k:"d",ll:[52.36667,4.89194],w:"Bloemenmarkt",
+  t:["Schwimmende Stände","Yüzen tezgâhlar","Floating stalls"],
+  look:["Schau unter die Stände: Sie stehen auf Booten.","Tezgâhların altına bakın: teknelerin üzerindeler.","Look under the stalls: they stand on boats."],
+  bg:["Den Markt gibt es seit 1862. Die Stände schwimmen auf der Singel, dem alten Stadtgraben. Blumenzwiebeln nur mit EU-Pflanzenpass kaufen.","Pazar 1862'den beri var. Tezgâhlar eski şehir hendeği Singel'in üzerinde yüzer. Çiçek soğanlarını yalnızca AB bitki pasaportuyla alın.","The market has been here since 1862. The stalls float on the Singel, the old city moat. Only buy bulbs that come with an EU plant passport."]},
+ {id:"B17",k:"d",ll:[52.36680,4.90060],m:/^Blauwbrug$/i,w:"Blauwbrug",
+  t:["Blauwbrug","Blauwbrug","Blauwbrug"],
+  look:["Die Schiffsbuge an den Pfeilern und die Kaiserkrone obendrauf.","Ayaklardaki gemi pruvaları ve tepedeki imparator tacı.","The ship's bows on the piers and the imperial crown on top."],
+  bg:["Vorbild war die Pont Alexandre III in Paris, über die ihr am Sonntag gelaufen seid.","Örnek alınan köprü, pazar günü üzerinden yürüdüğünüz Paris'teki Pont Alexandre III.","It was modelled on the Pont Alexandre III in Paris, which you walked across on Sunday."]},
+ {id:"B18",k:"d",ll:[52.36720,4.90080],m:/Amsterdams Peil|^NAP/i,w:"Normaal Amsterdams Peil",
+  t:["NAP in der Stopera","Stopera'da NAP","NAP in the Stopera"],
+  look:["Die drei Wassersäulen in der Passage.","Pasajdaki üç su sütunu.","The three water columns in the passage."],
+  bg:["Sie zeigen das Normaal Amsterdams Peil und den Wasserstand der Flut von 1953. Auch die deutschen Höhenangaben (NHN) beziehen sich darauf. Eintritt frei.","Normaal Amsterdams Peil'i ve 1953 selinin su seviyesini gösterirler. Almanya'daki yükseklik değerleri (NHN) de buna dayanır. Giriş ücretsiz.","They show the Normaal Amsterdams Peil and the water level of the 1953 flood. German height data (NHN) is based on it too. Free entry."]},
+ {id:"B19",k:"d",ll:[52.36745,4.90005],m:/Spinoza/i,w:"Baruch Spinoza",
+  t:["Spinoza-Statue","Spinoza heykeli","Spinoza statue"],
+  look:["Die Statue an der Zwanenburgwal.","Zwanenburgwal'daki heykel.","The statue on the Zwanenburgwal."],
+  bg:["Der Philosoph Spinoza wurde ganz in der Nähe geboren. Mit 23 wurde er aus der jüdischen Gemeinde ausgestoßen.","Filozof Spinoza buranın çok yakınında doğdu. 23 yaşında Yahudi cemaatinden aforoz edildi.","The philosopher Spinoza was born close by. At 23 he was expelled from the Jewish community."]},
+ {id:"S9",k:"s",n:9,ll:[52.36833,4.90167],m:/^Waterlooplein/i,mt:"marketplace",w:"Waterlooplein",close:"18:00",
+  t:["Waterlooplein Markt (Ziel)","Waterlooplein Pazarı (Hedef)","Waterlooplein market (finish)"],
+  look:["Flohmarkt bis 18:00. Sam's Koffie findet ihr in der Ladenzeile.","Bit pazarı 18:00'e kadar. Sam's Koffie dükkân sırasında.","Flea market until 18:00. Sam's Koffie is in the row of shops."],bg:["","",""]},
+ {id:"B20",k:"d",ll:[52.3694028,4.9012861],m:/Rembrandthuis/i,w:"Rembrandt House Museum",
+  t:["Rembrandthuis","Rembrandt Evi","Rembrandt House"],
+  look:["Das Haus an der Ecke der Jodenbreestraat.","Jodenbreestraat köşesindeki ev.","The house on the corner of Jodenbreestraat."],
+  bg:["Rembrandt kaufte das Haus auf dem Höhepunkt seiner Karriere. Abbezahlen konnte er es nie, er ging pleite und musste es verlassen.","Rembrandt evi kariyerinin zirvesinde satın aldı. Borcunu hiç ödeyemedi, iflas etti ve evi terk etmek zorunda kaldı.","Rembrandt bought the house at the height of his career. He never paid it off, went bankrupt and had to leave."]},
+ {id:"B21",k:"d",opt:1,ll:[52.36740,4.90620],m:/Dokwerker/i,w:"De Dokwerker",
+  t:["De Dokwerker","De Dokwerker","De Dokwerker"],
+  look:["Die Statue des Hafenarbeiters am J.D. Meijerplein.","J.D. Meijerplein'deki liman işçisi heykeli.","The dockworker statue on J.D. Meijerplein."],
+  bg:["Sie erinnert an den Februarstreik 1941, den einzigen großen Massenprotest gegen die Judenverfolgung im besetzten Europa.","Şubat 1941 grevini anar; işgal altındaki Avrupa'da Yahudi zulmüne karşı tek büyük kitlesel protesto.","It commemorates the February strike of 1941, the only large mass protest against the persecution of Jews in occupied Europe."]},
+ {id:"B22",k:"d",opt:1,ll:[52.36640,4.90580],m:/Namenmonument/i,w:"Nationaal Holocaust Namenmonument",
+  t:["Namenmonument","İsimler Anıtı","Names Memorial"],
+  look:["Die Wände aus Ziegelsteinen.","Tuğla duvarlar.","The brick walls."],
+  bg:["Das Denkmal von Daniel Libeskind trägt über 100.000 Namen ermordeter niederländischer Juden, jeder Name auf einem eigenen Stein.","Daniel Libeskind'in anıtı, öldürülen 100.000'den fazla Hollandalı Yahudinin adını taşır; her isim ayrı bir taşta.","Daniel Libeskind's memorial carries more than 100,000 names of murdered Dutch Jews, each name on its own brick."]}
+];
+const tour={on:false,sim:null,seen:{},cnt:{},queue:[],route:null,cum:null,s:0,me:null,heading:null,wake:null,layer:L.layerGroup(),done:null,rest:null,openId:null,geoOk:null,routeOk:null};
+const tourMk={};
+const tkey=()=>tour.sim?"tourSeenSim":"tourSeen";
+function tLoadSeen(){try{tour.seen=JSON.parse(store.get(tkey())||"{}")||{}}catch(e){tour.seen={}}}
+function tSaveSeen(){store.set(tkey(),JSON.stringify(tour.seen))}
+tLoadSeen();
+const tStops=()=>TP.filter(p=>p.k==="s"), tDiscs=()=>TP.filter(p=>p.k==="d");
+const tRad=p=>p.r||(p.k==="s"?60:35);
+/* Meter-Projektion rund um Amsterdam */
+const KX=111320*Math.cos(52.36*Math.PI/180), KY=110540;
+const toXY=ll=>[ll[1]*KX,ll[0]*KY];
+function projOnRoute(ll,from,to){const R=tour.route,c=tour.cum,P=toXY(ll);let best={d:1e9,s:0};
+  for(let i=0;i<R.length-1;i++){ if(to!=null&&(c[i]>to||c[i+1]<from)) continue;
+    const A=toXY(R[i]),B=toXY(R[i+1]),dx=B[0]-A[0],dy=B[1]-A[1],L2=dx*dx+dy*dy||1;
+    let t=((P[0]-A[0])*dx+(P[1]-A[1])*dy)/L2; t=Math.max(0,Math.min(1,t));
+    const X=A[0]+t*dx,Y=A[1]+t*dy,d=Math.hypot(P[0]-X,P[1]-Y); if(d<best.d) best={d,s:c[i]+t*(c[i+1]-c[i]),i,t} }
+  return best}
+function pointAt(s){const R=tour.route,c=tour.cum; s=Math.max(0,Math.min(c[c.length-1],s));
+  let i=0; while(i<c.length-2&&c[i+1]<s) i++; const t=(s-c[i])/((c[i+1]-c[i])||1);
+  return [R[i][0]+(R[i+1][0]-R[i][0])*t, R[i][1]+(R[i+1][1]-R[i][1])*t, Math.atan2((R[i+1][1]-R[i][1])*KX,(R[i+1][0]-R[i][0])*KY)*180/Math.PI]}
+function setRoute(latlngs){tour.route=latlngs; tour.cum=[0]; for(let i=1;i<latlngs.length;i++) tour.cum.push(tour.cum[i-1]+meters(latlngs[i-1],latlngs[i]));
+  TP.forEach(p=>p.s=projOnRoute(p.ll).s); tour.s=Math.min(tour.s,tour.cum[tour.cum.length-1]); tDraw()}
+const routePts=()=>TP.filter(p=>!p.opt);
+/* Genaue Lage aus OpenStreetMap und Fußweg vom OSRM-Router; beides wird auf dem Handy geladen und gespeichert */
+function tGeo(){
+  let cached=null; try{cached=JSON.parse(store.get("tourGeo1"))}catch(e){}
+  if(cached&&cached.pts){ TP.forEach(p=>{const c=cached.pts[p.id]; if(c){p.ll=c;p.osm=1}}); tour.geoOk=true }
+  if(cached&&cached.route&&cached.route.length>10){ tour.routeOk=true; setRoute(cached.route) } else setRoute(routePts().map(p=>p.ll));
+  if(cached&&cached.pts&&cached.route) return;
+  const re=TP.filter(p=>p.m).map(p=>p.m.source.replace(/[\^$]/g,"")).join("|");
+  const q='[out:json][timeout:25];(nwr["name"~"'+re+'",i](52.350,4.875,52.372,4.912);node["memorial"="stolperstein"](52.3525,4.8870,52.3585,4.9020););out center tags;';
+  fetch("https://overpass-api.de/api/interpreter",{method:"POST",body:"data="+encodeURIComponent(q)}).then(r=>r.json()).then(j=>{
+    const els=(j.elements||[]).map(e=>({t:e.tags||{},ll:[e.lat||(e.center&&e.center.lat),e.lon||(e.center&&e.center.lon)]})).filter(e=>e.ll[0]);
+    const bad=t=>t.highway||t.public_transport||t.railway||t.amenity==="parking"||t.amenity==="bicycle_parking"||t.route;
+    const pts={};
+    TP.forEach(p=>{ let cand;
+      if(p.stol) cand=els.filter(e=>e.t.memorial==="stolperstein");
+      else if(p.m) cand=els.filter(e=>p.m.test(e.t.name||"")&&!bad(e.t)&&(!p.mt||e.t.amenity===p.mt));
+      else return;
+      let best=null,bd=1e9; cand.forEach(e=>{const d=meters(p.ll,e.ll); if(d<bd){bd=d;best=e}});
+      const max=p.stol?400:220; if(best&&bd<max){p.ll=best.ll;p.osm=1;pts[p.id]=best.ll} });
+    tour.geoOk=true; store.set("tourGeo1",JSON.stringify({pts,route:null})); tRoute(pts);
+  }).catch(()=>{tour.geoOk=false; tRoute(null)});
+}
+function tRoute(pts){
+  const wp=routePts().map(p=>p.ll[1].toFixed(6)+","+p.ll[0].toFixed(6)).join(";");
+  const urls=["https://routing.openstreetmap.de/routed-foot/route/v1/driving/"+wp+"?overview=full&geometries=geojson",
+              "https://router.project-osrm.org/route/v1/foot/"+wp+"?overview=full&geometries=geojson"];
+  const tryU=i=>{ if(i>=urls.length){tour.routeOk=false;setRoute(routePts().map(p=>p.ll));tBar();return}
+    fetch(urls[i]).then(r=>r.json()).then(j=>{const g=j.routes&&j.routes[0]&&j.routes[0].geometry; if(!g||g.coordinates.length<10) throw 0;
+      const ll=g.coordinates.map(c=>[+c[1].toFixed(6),+c[0].toFixed(6)]); tour.routeOk=true;
+      let cur={}; try{cur=JSON.parse(store.get("tourGeo1"))||{}}catch(e){}
+      store.set("tourGeo1",JSON.stringify({pts:pts||cur.pts||null,route:ll})); setRoute(ll); tBar()}).catch(()=>tryU(i+1)) };
+  tryU(0);
+}
+/* Karte */
+const LUPE='<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"><circle cx="10" cy="10" r="6"/><path d="M15 15l5 5"/></svg>';
+function tDraw(){
+  tour.layer.clearLayers(); Object.keys(tourMk).forEach(k=>delete tourMk[k]);
+  if(!tour.route) return;
+  const c=tour.cum, s=tour.s; const doneLL=[], restLL=[];
+  tour.route.forEach((p,i)=>{ if(c[i]<=s) doneLL.push(p); else restLL.push(p) });
+  const cut=pointAt(s); const cp=[cut[0],cut[1]]; doneLL.push(cp); restLL.unshift(cp);
+  tour.done=L.polyline(doneLL,{color:"#8b90a6",weight:6,opacity:.75,lineCap:"round"}).addTo(tour.layer);
+  tour.rest=L.polyline(restLL,{color:getComputedStyle(document.body).getPropertyValue("--acc").trim()||"#ef7d32",weight:6,opacity:.95,lineCap:"round",dashArray:tour.routeOk?null:"2 10"}).addTo(tour.layer);
+  TP.forEach(p=>{ const seen=!!tour.seen[p.id];
+    const html=p.k==="s"?'<div class="tstop'+(seen?" seen":"")+'">'+p.n+'</div>':'<div class="tdisc'+(seen?" seen":"")+(p.opt?" opt":"")+'">'+LUPE+'</div>';
+    const sz=p.k==="s"?34:24;
+    tourMk["t:"+p.id]=L.marker(p.ll,{icon:L.divIcon({className:"",html,iconSize:[sz,sz],iconAnchor:[sz/2,sz/2]}),zIndexOffset:p.k==="s"?700:650})
+      .on("click",()=>tOpen(p.id,false)).addTo(tour.layer) });
+  if(tour.me){ tour.layer.addLayer(tour.me) }
+}
+function tMe(ll,heading){
+  const html='<div class="tme"><i style="transform:rotate('+(heading==null||isNaN(heading)?0:heading)+'deg)'+(heading==null||isNaN(heading)?';opacity:0':'')+'"></i></div>';
+  if(!tour.me) tour.me=L.marker(ll,{icon:L.divIcon({className:"",html,iconSize:[22,22],iconAnchor:[11,11]}),zIndexOffset:1200,interactive:false}).addTo(tour.layer);
+  else { tour.me.setLatLng(ll); const el=tour.me.getElement(); if(el) el.innerHTML=html }
+}
+/* Standort verarbeiten: ungenaue Messungen ignorieren, Punkt erst nach 2 Messungen im Radius auslösen */
+function tourFix(ll,acc,heading){
+  if(!tour.on) return;
+  if(acc>50) return;
+  tMe(ll,heading);
+  if(!tour.sim&&!map.getBounds().pad(-0.2).contains(ll)) map.panTo(ll);
+  if(tour.route){ const total=tour.cum[tour.cum.length-1];
+    let pr=projOnRoute(ll,tour.s-60,tour.s+400); if(pr.d>60) pr=projOnRoute(ll);
+    if(pr.d<=60&&pr.s>tour.s) { tour.s=pr.s; if(!tour.sim||Math.random()<.25) tDraw(); }
+    if(tour.s>=total-5&&!tour.fin){tour.fin=1} }
+  TP.forEach(p=>{ if(tour.seen[p.id]||tour.queue.includes(p.id)) return;
+    const dd=meters(ll,p.ll); if(dd<=tRad(p)||(tour.route&&p.s!=null&&Math.abs(tour.s-p.s)<25&&dd<=90)){ tour.cnt[p.id]=(tour.cnt[p.id]||0)+1; if(tour.cnt[p.id]>=2) tour.queue.push(p.id) } else tour.cnt[p.id]=0 });
+  tPump(); tBar();
+}
+function tPump(){ if(!tour.queue.length) return; if($("#sheet").classList.contains("on")) return;
+  const id=tour.queue.shift(); tour.seen[id]=Date.now(); tSaveSeen(); if(tour.log) tour.log.push(id);
+  if(navigator.vibrate) try{navigator.vibrate(tour.sim?40:[70,50,140])}catch(e){}
+  tOpen(id,true); tDraw(); tRenderList() }
+function tourNext(){ if(tour.on) setTimeout(tPump,300) }
+/* Infoblatt */
+function tNextStop(){ return tStops().find(p=>!tour.seen[p.id]) }
+function tOpen(id,auto){
+  const p=TP.find(x=>x.id===id); if(!p) return; stopSay(); sheetId=null; tour.openId=id;
+  const li={de:0,tr:1,en:2}[lang], ns=tStops().find(x=>!tour.seen[x.id]&&x.id!==id)||tStops()[tStops().length-1];
+  const bgT=p.bg[li], kick=(p.k==="s"?TT("stopL")+" "+p.n+"/9":TT("discL"))+(p.opt?" · "+TT("opt"):"");
+  $("#sheet").innerHTML='<button class="x" data-close aria-label="'+T("close")+'">×</button><img class="simg" alt="" hidden>'+
+    '<div class="kicker">'+kick+'</div><h3>'+esc(p.t[li])+'</h3>'+
+    '<p class="tlook"><b>'+TT("look")+':</b> '+esc(p.look[li])+'</p>'+(bgT?'<p class="story"><b>'+TT("bg")+':</b> '+esc(bgT)+'</p>':"")+
+    '<div class="acts"><button id="tsay">▶ '+TT("listen")+'</button><button id="tseen" class="on">✓ '+TT("seen")+'</button>'+
+    '<a class="go" href="'+mapsUrl(ns.ll[0].toFixed(6)+","+ns.ll[1].toFixed(6))+'" target="_blank" rel="noopener">'+TT("toNext")+' ↗</a>'+
+    (p.w?'<a href="'+wikiUrl(p.w)+'" target="_blank" rel="noopener">'+TT("wiki")+'</a>':"")+'</div>';
+  if(p.w) thumbFor(p.w).then(u=>{const im=$("#sheet .simg"); if(u&&im&&tour.openId===id){im.src=u;im.hidden=false}}).catch(()=>{});
+  $("#sheet").classList.add("on"); $("#scrim").classList.add("on");
+  if(!auto) flyTo(p.ll,16);
+}
+$("#sheet").addEventListener("click",e=>{
+  if(e.target.closest("#tseen")){ const id=tour.openId; if(id&&!tour.seen[id]){tour.seen[id]=Date.now();tSaveSeen();tDraw();tRenderList();tBar()} closeSheet(); return }
+  if(e.target.closest("#tsay")){ const p=TP.find(x=>x.id===tour.openId); if(!p||!speech) return; const b=$("#tsay");
+    if(speaking){stopSay(); b.textContent="▶ "+TT("listen"); return}
+    const li={de:0,tr:1,en:2}[lang], u=new SpeechSynthesisUtterance(p.t[li]+". "+TT("look")+": "+p.look[li]+" "+(p.bg[li]||""));
+    u.lang={de:"de-DE",tr:"tr-TR",en:"en-GB"}[lang]; u.onend=u.onerror=()=>{speaking=false; const bb=$("#tsay"); if(bb) bb.textContent="▶ "+TT("listen")};
+    speechSynthesis.cancel(); speechSynthesis.speak(u); speaking=true; b.textContent="■ "+TT("stopSay") }
+});
+/* Fortschrittsleiste */
+function hm(d){return String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0")}
+function tWarn(){ const now=new Date(), nm=now.getHours()*60+now.getMinutes();
+  for(const p of tStops()){ if(tour.seen[p.id]||!p.close) continue;
+    const cm=+p.close.slice(0,2)*60+ +p.close.slice(3), dist=Math.max(0,(p.s||0)-tour.s), eta=nm+Math.round(dist*1.0/75), name=p.t[{de:0,tr:1,en:2}[lang]];
+    if(nm>=cm) return name+" "+TT("closed");
+    if(eta>cm){ const a=new Date(now.getTime()+dist/75*60000); return name+" "+TT("late").replace("{c}",p.close).replace("{a}",hm(a)) }
+    if(cm-nm<=45) return name+" "+TT("closes").replace("{m}",cm-nm) }
+  return "" }
+function tBar(){ const bar=$("#tourbar"); if(!tour.on){bar.classList.remove("on");return}
+  const ns=tNextStop(), li={de:0,tr:1,en:2}[lang], sCount=tStops().filter(p=>tour.seen[p.id]).length, dAll=tDiscs(), dCount=dAll.filter(p=>tour.seen[p.id]).length;
+  let line;
+  if(ns){ const dist=Math.max(0,(ns.s||0)-tour.s), m=tour.route?Math.max(1,Math.round(dist/75)):null;
+    line='<b>'+TT("next")+': '+esc(ns.t[li])+'</b>'+(m!=null&&tour.route?" · "+m+" "+T("walk"):"")+" · "+(sCount+1)+"/9" }
+  else line='<b>'+TT("done")+'</b> · 9/9';
+  const w=tWarn();
+  bar.innerHTML='<div class="tb1">'+line+'</div><div class="tb2"><span>🔍 '+dCount+"/"+dAll.length+" "+TT("found")+'</span>'+(tour.sim?'<span class="tsim">'+TT("simOn")+'</span>':"")+
+    '<button id="tend" aria-label="'+TT("stop")+'">'+TT("stop")+'</button></div>'+(w?'<div class="twarn">⚠ '+esc(w)+'</div>':"");
+  bar.classList.add("on");
+}
+/* Liste im Plan (auch ohne GPS nutzbar) */
+function tRenderList(){ const box=$("#tourbox"); if(!box) return; const li={de:0,tr:1,en:2}[lang];
+  box.innerHTML='<div class="bh"><h3>'+TT("title")+'</h3></div><p class="note">'+TT("intro")+'</p>'+
+    '<div class="tbtns">'+(tour.on?'<button class="tbig" data-t="end">■ '+TT("stop")+'</button>':'<button class="tbig" data-t="start">▶ '+TT("start")+'</button><button class="tsm" data-t="sim">'+TT("sim")+'</button>')+'</div>'+
+    '<ol class="tlist">'+TP.map(p=>'<li class="'+(p.k==="s"?"s":"d")+(tour.seen[p.id]?" seen":"")+'"><button data-tp="'+p.id+'"><span class="tic">'+(p.k==="s"?p.n:LUPE)+'</span><span><b>'+esc(p.t[li])+'</b>'+(p.opt?' <em>'+TT("opt")+'</em>':"")+
+      (p.close?' <em>· '+p.close+'</em>':"")+'<small>'+esc(p.look[li])+'</small></span>'+(tour.seen[p.id]?'<i>✓</i>':"")+'</button></li>').join("")+'</ol>'+
+    (Object.keys(tour.seen).length&&!tour.sim?'<button class="treset" data-t="reset">'+TT("reset")+'</button>':"")+
+    '<p class="foot">'+(tour.geoOk===false?TT("geoFail"):tour.geoOk?TT("geo"):"")+(tour.routeOk===false?" · "+TT("routeFail"):"")+'</p>';
+}
+function tourRender(){ const isDay=DAYS[cur].d===TOUR_DAY;
+  if(isDay||tour.on){ if(!map.hasLayer(tour.layer)) tour.layer.addTo(map); if(tour.route) tDraw() } else map.removeLayer(tour.layer);
+  if(isDay&&map.hasLayer(pinLayer)) map.removeLayer(pinLayer); else if(!isDay&&!map.hasLayer(pinLayer)) pinLayer.addTo(map);
+  if(isDay&&!tour.on&&tour.route) map.fitBounds(L.latLngBounds(tour.route),{paddingTopLeft:[30,30],paddingBottomRight:[30,coverPx()+20],maxZoom:16});
+  if(isDay){ const hero=$("#list .next")||$("#list .hero"); if(hero&&!$("#tourbox")) hero.insertAdjacentHTML("afterend",'<section class="tourbox" id="tourbox"></section>'); tRenderList() }
+  if(isDay){ $("#cards").innerHTML=TP.map(p=>'<button class="card'+(p.k==="d"?" td":"")+'" data-k="t:'+p.id+'">'+(p.w?'<img class="ci" alt="" hidden data-w="'+esc(p.w)+'">':"")+
+      '<span class="num cn'+(p.k==="d"?" e":"")+'">'+(p.k==="s"?p.n:"🔍")+'</span><span class="ct"><small>'+(p.k==="s"?TT("stopL")+" "+p.n:TT("discL"))+(tour.seen[p.id]?" · ✓":"")+'</small><b>'+esc(p.t[{de:0,tr:1,en:2}[lang]])+'</b></span></button>').join(""); loadThumbs(); setSheet(planVis) }
+  tBar();
+}
+/* Start, Simulation, Ende */
+async function tWake(){ try{ if(navigator.wakeLock&&!tour.wake){ tour.wake=await navigator.wakeLock.request("screen"); tour.wake.addEventListener("release",()=>{tour.wake=null}) } }catch(e){} }
+document.addEventListener("visibilitychange",()=>{ if(tour.on&&document.visibilityState==="visible") tWake() });
+function tourStart(sim,speed){
+  tour.on=true; tour.sim=sim?{speed:speed||9}:null; tour.cnt={}; tour.queue=[]; tour.s=0; tour.fin=0;
+  if(sim){ store.set("tourSeenSim","{}") } tLoadSeen();
+  cur=DAYS.findIndex(d=>d.d===TOUR_DAY); render();
+  if(snap==="full"||snap==="free"||snap==="mid") setSnap("peek");
+  tWake();
+  if(!sim){ if(watchId===null) gpsToggle(); if(pos) tourFix(pos,lastAcc,null); else toast(T("gpsWait")); flyTo(pos||TP[0].ll,16) }
+  else { toast(TT("simOn")); tSimRun() }
+  tBar();
+}
+function tSimRun(){ if(!tour.on||!tour.sim) return;
+  if(!$("#sheet").classList.contains("on")&&tour.route){ tour.simS=(tour.simS||0)+tour.sim.speed;
+    const total=tour.cum[tour.cum.length-1]; if(tour.simS>total+40){ tour.simDone=1; toast(TT("fin")); return }
+    const p=pointAt(Math.min(tour.simS,total)); tourFix([p[0],p[1]],8,p[2]); if(!tour.sim.fast) map.panTo([p[0],p[1]],{animate:false}) }
+  tour.simT=setTimeout(tSimRun,tour.sim.fast?5:250) }
+function tourEnd(){ tour.on=false; clearTimeout(tour.simT); const wasSim=!!tour.sim; tour.sim=null; tour.simS=0; tour.queue=[];
+  if(tour.wake){ try{tour.wake.release()}catch(e){} tour.wake=null } if(tour.me){ tour.me.remove(); tour.me=null }
+  tLoadSeen(); tour.s=0; if(wasSim) toast(TT("fin")); render() }
+document.addEventListener("click",e=>{
+  const b=e.target.closest("[data-t]"); if(b){ const a=b.dataset.t;
+    if(a==="start") tourStart(false); else if(a==="sim") tourStart(true); else if(a==="end") tourEnd();
+    else if(a==="reset"){ store.set("tourSeen","{}"); tLoadSeen(); tour.s=0; tDraw(); tRenderList(); tBar() } return }
+  if(e.target.closest("#tend")){ tourEnd(); return }
+  const tp=e.target.closest("[data-tp]"); if(tp){ tOpen(tp.dataset.tp,false); return }
+});
+tGeo();
+
 /* ===== Bedienung ===== */
 $("#days").addEventListener("click",e=>{const b=e.target.closest(".day");if(b){cur=+b.dataset.i;render()}});
 document.querySelector(".lang").addEventListener("click",e=>{const b=e.target.closest("button");if(b){lang=b.dataset.lang;store.set("lang",lang);render()}});
@@ -676,31 +1040,6 @@ $("#list").addEventListener("click",e=>{const o=e.target.closest("[data-open]");
   const im=e.target.closest(".th");if(im){openSheet(im.closest(".stop").id.slice(2));return}
   const b=e.target.closest(".num");if(b&&pins[b.dataset.id])pickCard(b.dataset.id)});
 $("#gpsbtn").addEventListener("click",gpsToggle);
-/* ===== Was ist hier? Die 3 nächsten Wikipedia-Orte plus die Straße zur Auswahl ===== */
-function hereLookup(ll){
-  const geo=l=>fetch("https://"+l+".wikipedia.org/w/api.php?action=query&list=geosearch&gscoord="+ll[0]+"|"+ll[1]+"&gsradius=300&gslimit=3&format=json&origin=*")
-    .then(r=>r.json()).then(j=>((j.query&&j.query.geosearch)||[]).map(g=>({t:g.title,d:g.dist,u:"https://"+l+".m.wikipedia.org/wiki/"+encodeURIComponent(g.title.replace(/ /g,"_"))}))).catch(()=>[]);
-  const street=fetch("https://nominatim.openstreetmap.org/reverse?format=json&zoom=17&accept-language="+lang+"&lat="+ll[0]+"&lon="+ll[1]).then(r=>r.json())
-    .then(j=>{const a=j.address||{}, s=a.road||a.pedestrian||a.square||a.neighbourhood||a.suburb, c=a.city||a.town||"";
-      return s?{t:s,s:1,u:"https://"+lang+".m.wikipedia.org/w/index.php?search="+encodeURIComponent(s+" "+c)}:null}).catch(()=>null);
-  return Promise.all([geo(lang).then(r=>r.length||lang==="en"?r:geo("en")),street]).then(([r,s])=>s?r.concat(s):r);
-}
-function showHere(list){
-  stopSay(); sheetId=null;
-  $("#sheet").innerHTML='<button class="x" data-close aria-label="'+T("close")+'">×</button><div class="kicker">'+T("hereSub")+"</div><h3>"+T("here")+"</h3>"+
-    (list.length?'<div class="herelist">'+list.map(o=>'<a href="'+o.u+'" target="_blank" rel="noopener"><b>'+esc(o.t)+"</b><span>"+(o.s?T("street"):fmtDist(o.d))+" ↗</span></a>").join("")+"</div>"
-      :'<p class="sdesc">'+T("hereNone")+"</p>");
-  $("#sheet").classList.add("on"); $("#scrim").classList.add("on");
-}
-$("#herebtn").addEventListener("click",()=>{
-  if(!window.isSecureContext||!navigator.geolocation){toast(T("gpsHttps"));return}
-  toast(T("hereWait"));
-  const go=ll=>hereLookup(ll).then(showHere);
-  if(pos&&lastAcc<=40){go(pos);return}               // nur einen wirklich genauen GPS-Wert übernehmen
-  navigator.geolocation.getCurrentPosition(p=>go([p.coords.latitude,p.coords.longitude]),
-    e=>toast(e.code===1?T("gpsDenied"):T("gpsNone")),
-    {enableHighAccuracy:true,timeout:15000,maximumAge:0});
-});
 $("#homebtn").addEventListener("click",()=>{if(homeMarker){flyTo(homeMarker.getLatLng(),15);setTimeout(()=>homeMarker.openPopup(),650)}});
 (function(){const plan=$("#plan"), cards=$("#cards"), list=$("#list");let cst=null;
   const now=()=>performance.now();
@@ -745,7 +1084,7 @@ $("#homebtn").addEventListener("click",()=>{if(homeMarker){flyTo(homeMarker.getL
   ro.addEventListener("pointerdown",e=>{ry=e.clientY});
   ro.addEventListener("pointerup",e=>{if(ry!==null&&ry-e.clientY>30){ro.dataset.swiped="1";setSnap("full")}ry=null});
   ro.addEventListener("click",()=>{if(ro.dataset.swiped){delete ro.dataset.swiped;return}setSnap("peek")});
-  cards.addEventListener("click",e=>{if(cards.dataset.swiped){delete cards.dataset.swiped;return}const c=e.target.closest(".card");if(c){activate(c.dataset.k,true);openSheet(c.dataset.k)}});
+  cards.addEventListener("click",e=>{if(cards.dataset.swiped){delete cards.dataset.swiped;return}const c=e.target.closest(".card");if(c&&c.dataset.k.startsWith("t:")){activate(c.dataset.k,false);tOpen(c.dataset.k.slice(2),false);return}if(c){activate(c.dataset.k,true);openSheet(c.dataset.k)}});
 })();
 setInterval(()=>{const n=document.querySelector(".next");if(n){const d=document.createElement("div");d.innerHTML=nextUp(DAYS[cur]);n.replaceWith(d.firstChild||"")}},60000);
 $("#shopbtn").addEventListener("click",()=>{shopsOn=!shopsOn;$("#shopbtn").setAttribute("aria-pressed",shopsOn);if(shopsOn)loadLiveShops();updateShops()});
